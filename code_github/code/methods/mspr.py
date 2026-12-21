@@ -7,8 +7,7 @@ class MSPR(nn.Module):
     """Multi-Scale Prototype Representation.
 
     Aggregates three decoder feature maps into a unified coarse feature space and
-    maintains class prototypes using an EMA update, matching the mechanism in the
-    manuscript and the original notebook.
+    maintains class prototypes using an EMA update.
     """
 
     def __init__(self, feature_channels=(64, 128, 256), num_classes=4, momentum=0.99):

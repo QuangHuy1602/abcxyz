@@ -41,9 +41,7 @@ class ACDCDataModule:
             return f["image"][:], f["label"][:]
 
     def validation_cases(self):
-        # Match the original notebook exactly: `test.list` is used for
-        # epoch-wise evaluation/model selection. `val.list` is loaded for
-        # dataset compatibility but is not used by the original training loop.
+        # Use the held-out test cases for epoch-wise evaluation and model selection.
         return list(self.test_ids)
 
     def test_cases(self):

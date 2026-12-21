@@ -94,11 +94,11 @@ class Decoder(nn.Module):
 class UNet(nn.Module):
     """U-Net backbone used by PUMix.
 
-    Decoder features returned as (D1, D2, D3) have 64, 128 and 256 channels,
-    matching the multi-scale prototype construction in the original notebook.
+    Decoder features returned as (D1, D2, D3) have 64, 128 and 256 channels
+    for multi-scale prototype construction.
 
     The decoder uses transposed convolutions for upsampling, matching the
-    research notebook's ``bilinear=False`` configuration.
+    ``bilinear=False`` configuration.
     """
 
     def __init__(self, in_channels=3, num_classes=4):

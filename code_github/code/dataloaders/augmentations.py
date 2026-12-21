@@ -5,8 +5,7 @@ from albumentations.pytorch import ToTensorV2
 
 
 def build_transforms(image_size=256):
-    # The released preprocessed datasets are expected to contain normalized arrays.
-    # mean=0/std=1 keeps the notebook behavior while ToTensorV2 adds the channel axis.
+    # Input arrays are preprocessed; ToTensorV2 converts them to tensors and adds a channel axis.
     identity_norm = A.Normalize(mean=(0.0,), std=(1.0,), max_pixel_value=1.0)
 
     weak = A.Compose([

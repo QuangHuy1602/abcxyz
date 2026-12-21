@@ -13,7 +13,7 @@ def soft_dice_multiclass(probs, targets_onehot, eps=1e-6, ignore_bg=False):
 
 
 class CEDiceLoss(nn.Module):
-    """Cross entropy + soft Dice used in the original PUMix notebook."""
+    """Cross entropy combined with soft Dice for multiclass segmentation."""
 
     def __init__(self, ce_weight=0.5, eps=1e-6, ignore_bg=False):
         super().__init__()

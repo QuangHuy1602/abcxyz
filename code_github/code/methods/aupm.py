@@ -32,7 +32,7 @@ class AUPM:
         b, hp, wp = patch_entropy.shape
         num_patches = hp * wp
 
-        # Original notebook samples one ratio for the training iteration/batch.
+        # Sample one mixing ratio for the training iteration.
         ratio = torch.empty(1, device=teacher_logits.device).uniform_(
             self.low_ratio, self.high_ratio
         ).item()
