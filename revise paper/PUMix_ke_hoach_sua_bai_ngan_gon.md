@@ -1,101 +1,96 @@
 # PUMix – Kế hoạch sửa bài trước submission
 
-**Mục tiêu:** sửa các điểm reviewer dễ chất vấn nhất, không thêm module mới. Ưu tiên: (1) protocol/checkpoint, (2) AUPM, (3) MSPR–SPCL, (4) manuscript.
+\subsubsection{Patch selection and exchange direction in AUPM}
+Table~\ref{tab:pumix_aupm} compares random selection (A1) with entropy ranking (A4) at the same patch count. Both variants use a shared mask for the two directions. A2 and A3 retain the original image and target in the inactive branch, keeping two Student inputs per pair. One-way exchange changes the fraction of ground-truth pixels. The contrastive loss is disabled in all four variants. A check mark denotes an active option and a cross denotes an inactive option throughout Tables~\ref{tab:pumix_aupm}--\ref{tab:pumix_spcl}.
 
-## 1. Các bảng ablation cần có
+\begin{table}[pos=!htbp]
+\centering
+\caption{Patch selection and exchange direction in AUPM on ACDC (10\% labeled, 150 epochs).}
+\label{tab:pumix_aupm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{ID}} & \multicolumn{2}{c}{\textbf{Patch selection}} & \multicolumn{2}{c}{\textbf{Direction}} & \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-9}
+& Random & Entropy & UDR & LDH & Dice (\%) $\uparrow$ & Jaccard (\%) $\uparrow$ & ASD $\downarrow$ & 95HD $\downarrow$ \\
+\midrule
+A1 & \cmark & \xmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A2 & \xmark & \cmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A3 & \xmark & \cmark & \xmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A4 & \xmark & \cmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-### Table 1. Overall component ablation – sửa Table 5 hiện tại
+\subsubsection{Feature scales and prototype updates in MSPR}
 
-Mục đích: thể hiện đóng góp ở cấp framework. Đổi tên `+SPCL` thành `+MSPR+SPCL` nếu cấu hình thực tế dùng cả hai module.
 
-| Method | AUPM | MSPR | SPCL | ACDC Dice | Synapse Dice |
-|---|:---:|:---:|:---:|---:|---:|
-| Mean Teacher | – | – | – | 88.82* | 53.14* |
-| MT + AUPM | ✓ | – | – | 90.24* | 56.34* |
-| MT + MSPR + SPCL | – | ✓ | ✓ | 90.07* | 56.48* |
-| **Full PUMix** | ✓ | ✓ | ✓ | **91.08*** | **57.54*** |
+% PUMIX-CHECK: EMA in I--IV follows the MSPR specification. Verify against the run configurations before submission.
+\begin{table}[pos=!htbp]
+\centering
+\caption{Decoder features and prototype averaging in MSPR on ACDC (10\% labeled).}
+\label{tab:ablation_MSPR}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{ID}} & \multicolumn{4}{c}{\textbf{Prototype construction}} & \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& $\mathrm{D}_1$ & $\mathrm{D}_2$ & $\mathrm{D}_3$ & EMA & Dice (\%) $\uparrow$ & Jaccard (\%) $\uparrow$ & ASD $\downarrow$ & 95HD $\downarrow$ \\
+\midrule
+I & \xmark & \xmark & \cmark & \cmark & 90.18 & 82.28 & 0.76 & 1.33 \\
+II & \xmark & \cmark & \cmark & \cmark & 90.21 & 82.33 & 1.45 & 1.41 \\
+III & \cmark & \xmark & \cmark & \cmark & 90.58 & 82.92 & 0.68 & 1.28 \\
+IV & \cmark & \xmark & \xmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+V & \cmark & \cmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+VI & \cmark & \cmark & \cmark & \cmark & 91.08 & 83.75 & 0.40 & 1.00 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
 
-`*` Là số liệu trong Table 5 hiện tại; chỉ giữ sau khi xác nhận được tạo bằng protocol checkpoint selection hợp lệ. Bổ sung Jaccard và một metric biên nếu đã có kết quả.
+\end{table}
 
-### Table 2. AUPM ablation – cần bổ sung
+\begin{figure}[pos=!ht]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=0.95\linewidth]{MSPR_ablation_config.pdf}
+\caption{Feature fusion configurations (I--IV), {with} different combinations of decoder layers ($\mathrm{D_1}, \mathrm{D_2}, \mathrm{D_3}$).}
+\label{fig:abl_MSPR}
+\end{figure}
 
-Mục đích: chứng minh đóng góp riêng của hai hướng mixing.
+\subsubsection{Anchor and negative selection in SPCL}
+Table~\ref{tab:pumix_spcl} uses standard prototype InfoNCE as the reference (S0). Each eligible pixel is paired with its assigned class prototype and contrasted with the other class prototypes. S0 applies neither confidence nor geometric filtering to anchors. S1 adds the confidence threshold alone. The confidence rule used to estimate MSPR prototypes remains fixed throughout.
 
-| Variant | Labeled → Unlabeled (L→U) | Unlabeled → Labeled (U→L) | Dice | Jaccard | ASD / 95HD |
-|---|:---:|:---:|---:|---:|---:|
-| No mixing / baseline | – | – | — | — | — |
-| L→U only | ✓ | – | — | — | — |
-| U→L only | – | ✓ | — | — | — |
-| **Full AUPM** | ✓ | ✓ | — | — | — |
+S2--S6 use pixel negatives with a fixed sampling budget. Comparing S2 with S3 and S4 with S6 tests the exclusion of anchors assigned to their least similar prototype. Comparing S3 with S6 isolates the additional negative set $\mathcal{N}_B$. S5 replaces the exclusion rule with nearest-prototype agreement, $c_{\max}(x)=\hat{Y}(x)$, while retaining the confidence threshold and both negative sets used in S6. All variants share AUPM, MSPR, the contrastive weight and the temperature.
 
-**Thiết kế:** chỉ thay đổi hướng mixing; giữ nguyên split, labeled subset, training schedule, backbone và các module khác. Chạy trước ở một setting supervision thấp. Nếu baseline không có mixing, chỉ thêm random/standard PatchMix khi cần tách tác dụng mixing nói chung khỏi uncertainty-guided selection.
+\begin{table}[pos=!htbp]
+\centering
+\caption{Anchor filtering and negative selection in SPCL on ACDC (10\% labeled, 150 epochs).}
+\label{tab:pumix_spcl}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{ID}} & \multicolumn{3}{c}{\textbf{Anchor filters}} & \multicolumn{2}{c}{\textbf{Pixel negatives}} & \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+& $\mathrm{conf}>\tau$ & $c_{\min}\ne\hat{Y}$ & $c_{\max}=\hat{Y}$ & $\mathcal{N}_A$ & $\mathcal{N}_B$ & Dice (\%) $\uparrow$ & Jaccard (\%) $\uparrow$ & ASD $\downarrow$ & 95HD $\downarrow$ \\
+\midrule
+S0 & \xmark & \xmark & \xmark & \xmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S1 & \cmark & \xmark & \xmark & \xmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S2 & \cmark & \xmark & \xmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S3 & \cmark & \cmark & \xmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S4 & \cmark & \xmark & \xmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S5 & \cmark & \xmark & \cmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S6 & \cmark & \cmark & \xmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-**Cần chứng minh:** L→U có cải thiện pseudo-supervision không; U→L có đóng góp bổ sung không; full AUPM có tốt hơn từng hướng riêng không. Không tuyên bố synergy nếu kết quả không thể hiện điều đó.
 
-### Table 3. MSPR ablation – tách ảnh hưởng của multi-scale và prototype EMA
-
-Mục đích: kiểm tra độc lập hai yếu tố của MSPR: (1) sử dụng feature ở nhiều decoder levels và (2) cập nhật prototype bằng EMA để ổn định theo thời gian. So sánh được thực hiện trong cùng SPCL; không tạo cấu hình “MSPR-only” nếu MSPR không có loss segmentation độc lập.
-
-| Prototype configuration | Feature levels | Prototype EMA | Dice | 95HD |
-|---|---|:---:|---:|---:|
-| Single-scale | D3 | No | — | — |
-| Single-scale | D3 | Yes | 90.18* | 1.33* |
-| Multi-scale | D1 + D2 + D3 | No | — | — |
-| **Multi-scale (MSPR)** | **D1 + D2 + D3** | **Yes** | **91.08*** | **1.00*** |
-| Two-scale | D2 + D3 | Yes | 90.21* | 1.41* |
-| Two-scale | D1 + D3 | Yes | 90.58* | 1.28* |
-
-`*` Là số liệu Table 6 hiện tại và chỉ được gán cho cột `Prototype EMA = Yes` nếu kiểm tra code/log xác nhận các thí nghiệm đó có bật prototype EMA. Hai hàng `Prototype EMA = No` là các lần chạy bổ sung cần thực hiện. Nếu Table 6 hiện tại không bật EMA, không được chuyển số liệu cũ sang hàng `Yes`; hãy xác định đúng cấu hình từ code/log và cập nhật bảng tương ứng.
-
-**Thiết kế để tách hai yếu tố:** giữ nguyên Student/Teacher, Teacher EMA momentum, projector, loss, confidence threshold, sampling, training schedule và split. Chỉ thay đổi feature levels hoặc prototype EMA. Khi tắt prototype EMA, dùng prototype tính từ batch hiện tại trực tiếp; khi bật, cập nhật theo \(p_c^{(t)}=m p_c^{(t-1)}+(1-m)\mu_c^{(t)}\), sau đó áp dụng cùng bước normalization. Cần ghi rõ \(m\) trong Implementation Details. Việc tắt prototype EMA không được đồng nghĩa với việc tắt EMA của Teacher network.
-
-**Hai so sánh chính cần rút ra:** (a) D3 + EMA so với D3 không EMA để đánh giá temporal prototype update; (b) D1+D2+D3 + EMA so với D1+D2+D3 không EMA để đánh giá EMA trong cấu hình multi-scale. So sánh D3 + EMA với D1+D2+D3 + EMA đánh giá lợi ích multi-scale khi có temporal update. Giữ các hàng D2+D3 và D1+D3 nếu muốn tận dụng kết quả Table 6 hiện tại; không cần chạy lại chúng nếu protocol và EMA setting đã đúng.
-
-### Table 4. SPCL ablation – cần bổ sung
-
-Mục đích: tách tác dụng của contrastive learning thông thường khỏi prototype-geometry-based selection/mining.
-
-| Variant | Prototype positive | Geometry-aware anchor screening | Geometry-aware negative mining | Dice | 95HD |
-|---|:---:|:---:|:---:|---:|---:|
-| No contrastive loss | – | – | – | — | — |
-| Standard prototype contrastive | ✓ | – | – | — | — |
-| SPCL without geometry-based negative mining | ✓ | ✓ | – | — | — |
-| **Full SPCL** | ✓ | ✓ | ✓ | — | — |
-
-Giữ MSPR, projector, loss weight và training schedule cố định. Nếu không thể tắt riêng anchor screening và negative mining một cách công bằng, chỉ giữ hai cấu hình: Standard prototype contrastive và Full SPCL.
-
-**Audit trước khi chạy:** đối chiếu Equation (17), (20) với code; thống kê anchor/negative theo class; kiểm tra false negative. Chỉ báo cáo false-negative rate nếu có ground truth phù hợp để phân tích offline, không dùng nhãn đó trong training.
-
-### Bảng kết quả chính – độ ổn định
-
-| Method | Patient split | Labeled subset | Training seeds | Dice (Mean ± Std) |
-|---|---|---|---|---:|
-| Baseline | Fixed | Fixed | 0, 1, 2 | — |
-| PUMix | Same fixed split | Same fixed subset | 0, 1, 2 | — |
-
-Giữ patient split và labeled/unlabeled subset cố định giữa training seeds. Nếu thay đổi labeled subset, phải gọi đó là repeated labeled splits và báo cáo riêng; không gộp hai nguồn biến thiên mà không giải thích.
-
----
-
-## 2. Protocol cần chốt trước khi chạy lại
-
-| Dataset | Train | Validation | Test | Checkpoint selection |
-|---|---:|---:|---:|---|
-| ACDC | 70 | 10 | 20 | Best validation Dice |
-| Synapse | 18 | Không tách riêng | 12 | Fixed schedule / checkpoint xác định trước |
-
-**Quy tắc:** không chọn checkpoint theo test Dice. Synapse có thể giữ split 18/12 không validation nếu training duration và checkpoint rule được xác định trước, độc lập với test. Nếu kết quả cũ từng chọn theo best test Dice, phải chạy lại theo rule mới; không tuyên bố test cũ hoàn toàn untouched nếu nó đã ảnh hưởng đến quyết định phát triển mô hình.
-
-Tách hai seed trong code:
-
-```python
-DATA_SPLIT_SEED = 42  # Chọn labeled/unlabeled patients
-TRAIN_SEED = 0        # Initialization, shuffle, augmentation, sampling
-```
-
-Đối với main comparison, nên chạy 3 training seeds trên cùng split và cùng labeled subset nếu tài nguyên cho phép. Lưu patient IDs, configs, checkpoint rule, predictions và per-volume metrics.
-
----
 
 ## 3. Các phần manuscript cần sửa hoặc bổ sung
 
