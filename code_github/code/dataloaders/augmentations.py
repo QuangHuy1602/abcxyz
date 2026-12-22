@@ -5,20 +5,16 @@ from albumentations.pytorch import ToTensorV2
 
 
 def build_transforms(image_size=256):
-    # Input arrays are preprocessed; ToTensorV2 converts them to tensors and adds a channel axis.
     identity_norm = A.Normalize(mean=(0.0,), std=(1.0,), max_pixel_value=1.0)
 
-    weak = A.Compose([
-        A.Resize(image_size, image_size),
-        identity_norm,
-        ToTensorV2(),
-    ])
-
-    supervised = A.Compose([
-        A.Resize(image_size, image_size),
+    geometry = A.Compose([
         A.HorizontalFlip(p=0.5),
         A.VerticalFlip(p=0.5),
         A.Rotate(limit=20, p=0.5),
+    ])
+
+    weak = A.Compose([
+        A.Resize(image_size, image_size),
         identity_norm,
         ToTensorV2(),
     ])
@@ -37,35 +33,31 @@ def build_transforms(image_size=256):
         identity_norm,
         ToTensorV2(),
     ])
-    return weak, supervised, strong, test
+    return geometry, weak, strong, test
 
 
-def _apply_batch(transform, images, masks=None):
-    xs, ys = [], []
+def apply_weak_strong(geometry_transform, weak_transform, strong_transform, images):
+    weak_images, strong_images = [], []
     for i in range(images.size(0)):
         image = images[i].detach().cpu().numpy()
-        aug_input = {"image": image}
-        if masks is not None:
-            aug_input["mask"] = masks[i].detach().cpu().numpy().astype(np.int32)
-        out = transform(**aug_input)
-        xs.append(out["image"])
-        if masks is not None:
-            mask = out["mask"]
-            if not torch.is_tensor(mask):
-                mask = torch.as_tensor(mask)
-            ys.append(mask.long())
-    return torch.stack(xs), torch.stack(ys) if masks is not None else None
+        image_geometry = geometry_transform(image=image)["image"]
+        weak_images.append(weak_transform(image=image_geometry)["image"])
+        strong_images.append(strong_transform(image=image_geometry)["image"])
+    return torch.stack(weak_images), torch.stack(strong_images)
 
 
-def apply_weak(weak_transform, images, masks=None):
-    return _apply_batch(weak_transform, images, masks)
-
-
-def apply_strong(strong_transform, images, masks=None):
-    return _apply_batch(strong_transform, images, masks)
-
-
-def apply_labeled(weak_transform, supervised_transform, images, masks):
-    weak_x, weak_y = _apply_batch(weak_transform, images, masks)
-    sup_x, sup_y = _apply_batch(supervised_transform, images, masks)
-    return weak_x, weak_y, sup_x, sup_y
+def apply_labeled(geometry_transform, weak_transform, images, masks):
+    weak_images, labeled_images, transformed_masks = [], [], []
+    for i in range(images.size(0)):
+        image = images[i].detach().cpu().numpy()
+        mask = masks[i].detach().cpu().numpy().astype(np.int32)
+        geometry = geometry_transform(image=image, mask=mask)
+        transformed = weak_transform(image=geometry["image"], mask=geometry["mask"])
+        weak_image = transformed["image"]
+        weak_mask = transformed["mask"].long()
+        weak_images.append(weak_image)
+        labeled_images.append(weak_image.clone())
+        transformed_masks.append(weak_mask)
+    weak_batch = torch.stack(weak_images)
+    mask_batch = torch.stack(transformed_masks)
+    return weak_batch, mask_batch, torch.stack(labeled_images), mask_batch.clone()

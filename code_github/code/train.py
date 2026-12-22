@@ -14,8 +14,7 @@ from dataloaders import (
     ACDCDataModule,
     SynapseDataModule,
     build_transforms,
-    apply_weak,
-    apply_strong,
+    apply_weak_strong,
     apply_labeled,
 )
 from methods import AUPM, MSPR, SPCL
@@ -81,7 +80,7 @@ def main(config_path):
         **common_loader,
     )
 
-    weak_tf, supervised_tf, strong_tf, _ = build_transforms(image_size)
+    geometry_tf, weak_tf, strong_tf, _ = build_transforms(image_size)
 
     student = UNet(num_classes=num_classes).to(device)
     teacher = copy.deepcopy(student).to(device)
@@ -168,10 +167,11 @@ def main(config_path):
             images_l, labels_l = images_l.to(device), labels_l.to(device)
             images_u = images_u.to(device)
 
-            weak_u, _ = apply_weak(weak_tf, images_u)
-            strong_u, _ = apply_strong(strong_tf, images_u)
+            weak_u, strong_u = apply_weak_strong(
+                geometry_tf, weak_tf, strong_tf, images_u
+            )
             weak_l, weak_label_l, sup_l, sup_label_l = apply_labeled(
-                weak_tf, supervised_tf, images_l, labels_l
+                geometry_tf, weak_tf, images_l, labels_l
             )
             weak_u, strong_u = weak_u.to(device), strong_u.to(device)
             weak_l, weak_label_l = weak_l.to(device), weak_label_l.to(device)
