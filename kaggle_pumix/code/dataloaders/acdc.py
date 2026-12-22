@@ -57,7 +57,10 @@ class ACDCDataModule:
             return f["image"][:], f["label"][:]
 
     def validation_cases(self):
-        return list(self.val_ids)
+        # Match the current GitHub training behavior: use held-out test cases
+        # for epoch-wise model selection. This reproduces GitHub, but leaks test
+        # data into checkpoint selection and is not a valid independent test.
+        return list(self.test_ids)
 
     def test_cases(self):
         return list(self.test_ids)

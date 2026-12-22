@@ -1,4 +1,15 @@
-﻿# Báo cáo chạy PuMix trên ACDC
+﻿# Lượt đối chiếu theo logic GitHub (version 4)
+
+**Trạng thái:** Kaggle đang chạy 200 epoch trên version 4 của cùng kernel.
+
+- Checkpoint selection được đổi để gọi `validation_cases()` nhưng hàm này trả `test_ids`, đúng như bản GitHub hiện tại.
+- Aggregation trong validation/model selection được đổi sang `global_concat`, theo `configs/acdc_10.yaml` của GitHub.
+- Đây là protocol có test leakage: test Dice được theo dõi mỗi epoch và dùng để chọn checkpoint. Kết quả version 4 chỉ nhằm đối chiếu hành vi code GitHub, không phải đánh giá độc lập.
+- Kernel: https://www.kaggle.com/code/bkhuy2k4/pumix-acdc-10-percent-200-epochs (version 4).
+- Khi version 4 hoàn tất, metrics mới sẽ được ghi ở phần cập nhật tiếp theo; kết quả của version trước ở dưới đây vẫn giữ nguyên.
+
+---
+# Báo cáo chạy PuMix trên ACDC
 
 **Trạng thái:** Hoàn tất 200/200 epoch trên Kaggle GPU Tesla T4. Output và checkpoint đã tải về máy.
 
@@ -55,3 +66,4 @@ Các điểm cần rà tiếp trước khi kết luận code đúng/sai:
 - `kaggle_pumix/kaggle_output/outputs/pumix_acdc_10pct_200ep/history.csv`
 - `kaggle_pumix/kaggle_output/outputs/pumix_acdc_10pct_200ep/best.pth`
 - `kaggle_pumix/kaggle_output/pumix-acdc-10-percent-200-epochs.log`
+
