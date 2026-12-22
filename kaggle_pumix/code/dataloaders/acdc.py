@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import h5py
 
 from .common import ArraySliceDataset, read_list, ordered_patients
@@ -32,8 +33,23 @@ class ACDCDataModule:
 
     def _load_train_slice(self, case_id):
         path = self.root / "data" / "slices" / f"{case_id}.h5"
-        with h5py.File(path, "r") as f:
-            return f["image"][:], f["label"][:]
+        if path.is_file():
+            with h5py.File(path, "r") as f:
+                return f["image"][:], f["label"][:]
+
+        match = re.fullmatch(r"(patient\d+_frame\d+)_slice_(\d+)", case_id)
+        if match is None:
+            raise FileNotFoundError(f"No slice HDF5 found for ACDC case {case_id}")
+        volume_id, slice_number = match.groups()
+        volume_path = self.root / "data" / f"{volume_id}.h5"
+        slice_index = int(slice_number) - 1
+        with h5py.File(volume_path, "r") as f:
+            image, label = f["image"], f["label"]
+            if not 0 <= slice_index < image.shape[0]:
+                raise IndexError(
+                    f"Slice {slice_number} is out of range for {volume_id} ({image.shape[0]} slices)"
+                )
+            return image[slice_index], label[slice_index]
 
     def load_volume(self, case_id):
         path = self.root / "data" / f"{case_id}.h5"
@@ -41,8 +57,7 @@ class ACDCDataModule:
             return f["image"][:], f["label"][:]
 
     def validation_cases(self):
-        # Use the held-out test cases for epoch-wise evaluation and model selection.
-        return list(self.test_ids)
+        return list(self.val_ids)
 
     def test_cases(self):
         return list(self.test_ids)

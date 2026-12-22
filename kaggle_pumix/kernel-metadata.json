@@ -1,6 +1,6 @@
 {
-    "id":  "bkhuy2k4/pumix-synapse-10-percent-gpu",
-    "title":  "PUMix Synapse 10 Percent GPU",
+    "id":  "bkhuy2k4/pumix-acdc-10-percent-200-epochs",
+    "title":  "PUMix ACDC 10 Percent 200 Epochs",
     "code_file":  "run_kaggle.py",
     "language":  "python",
     "kernel_type":  "script",
@@ -10,7 +10,7 @@
     "enable_internet":  true,
     "machine_shape":  "NvidiaTeslaT4",
     "dataset_sources":  [
-
+                            "bkhuy2k4/acdc-new-dataset"
                         ],
     "competition_sources":  [
 
