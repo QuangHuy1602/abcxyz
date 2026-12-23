@@ -1,0 +1,1904 @@
+%%
+%% Copyright 2019-2024 Elsevier Ltd
+%%
+%% This file is part of the 'CAS Bundle'.
+
+\documentclass[a4paper,fleqn]{cas-sc}
+% \documentclass[a4paper,fleqn]{cas-dc}
+% If the frontmatter runs over more than one page
+% use the longmktitle option.
+
+%\documentclass[a4paper,fleqn,longmktitle]{cas-sc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[numbers]{natbib}
+\usepackage{fix-cm}
+% \usepackage[authoryear]{natbib}
+% \usepackage[authoryear,longnamesfirst]{natbib}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}% check mark
+\newcommand{\xmark}{\ding{55}}%
+\usepackage{bm}
+\usepackage{caption}
+\captionsetup[table]{justification=centering}
+\captionsetup[figure]{name=Fig.}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage[title,titletoc]{appendix}
+\usepackage{subcaption}
+\usepackage{soul,color}
+
+\usepackage{threeparttable}
+\makeatletter
+
+\newcommand{\PUMixPending}{\textit{Pending}}
+
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \@ifundefined{H@@footnotetext}{}{%
+      \let\cas@orig@printFirstPageNotes\printFirstPageNotes
+      \renewcommand\printFirstPageNotes{%
+        \begingroup
+        \let\@footnotetext\H@@footnotetext
+        \let\@mpfootnotetext\H@@mpfootnotetext
+        \cas@orig@printFirstPageNotes
+        \endgroup
+      }%
+    }%
+  }{}%
+}
+\makeatother
+%%%Author macros
+\def\tsc#1{\csdef{#1}{\textsc{\lowercase{#1}}\xspace}}
+\usepackage{lineno}
+\tsc{WGM}
+\tsc{QE}
+%%%
+
+% Uncomment and use as if needed
+%\newtheorem{theorem}{Theorem}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newdefinition{rmk}{Remark}
+%\newproof{pf}{Proof}
+%\newproof{pot}{Proof of Theorem \ref{thm}}
+
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+% Short title
+\shorttitle{}
+
+% Short author
+\shortauthors{M. N. Luong et~al.}
+
+% Note them
+
+% \title [mode = title]{Bridging Semantic-aware Frequency Profile Matching and Deformable Bio-Harmonized Mixing for Semi-Supervised Polyp Segmentation}
+
+\title [mode = title]{Asymmetric Uncertainty-guided Mixing and Structure-aware Prototype Contrastive Learning for Semi-supervised Medical Image Segmentation}
+
+
+\begin{highlights}
+    \item Introduce asymmetric uncertainty-guided mixing to rectify noisy pseudo-labels.
+    \item Construct temporally stable class prototypes from multi-scale features.
+    \item Propose structure-aware prototype contrastive learning for pixel embeddings.
+\end{highlights}
+
+
+% Main title of the paper
+\author[]{Quang-Huy Nguyen}
+\credit{Writing-original draft, Methodology, Conceptualization, Software, Visualization}
+\affiliation[]{organization={Department of Automation Engineering, School of Electrical and Electronic Engineering, Hanoi University of Science and Technology},
+                addressline={1 Dai Co Viet, Bach Mai},
+                city={Hanoi},
+                postcode={100000},
+                country={Vietnam}}
+\author[]{Minh-Ngoc Luong}
+\credit{Writing-review \& editing, Validation, Software, Visualization, Data curation}
+\author[]{Thi-Thao Tran}
+\credit{Writing-review \& editing, Formal analysis, Conceptualization, Supervision}
+\author[]{Van-Truong Pham}[type=editor, orcid=0000-0003-3489-0569]
+\cormark[1]
+\credit{Writing-review \& editing, Supervision, Resources, Project administration, Funding acquisition, Methodology}
+\cortext[cor1]{Corresponding author; Email: \url{truong.phamvan@hust.edu.vn} }
+
+% \author[]{Quang-Huy Nguyen}%[]
+% \credit{Writing -- original draft, Methodology, Conceptualization}
+
+% % Corresponding author indication
+% \affiliation[]{organization={Department of Automation Engineering, School of Electrical and Electronic Engineering, Hanoi University of Science and Technology},
+%                 % addressline={Jawahar Nagar},
+%                 city={Hanoi},
+%               % citysep={Hanoi}, % Uncomment if no comma needed between city and postcode
+%                 % postcode={},
+%                 % state={},
+%                 country={Vietnam}}
+% % \author[1]{Van-Truong Pham}
+% \author[]{Van-Truong Pham}[type=editor,
+%       orcid=0000-0003-3489-0569]
+% % \fnmark[2]
+% \cormark[1]
+% \credit{Writing\& editing, Conceptualization, Methodology, Funding acquisition, Supervision}
+
+% \author[]{Minh-Ngoc Luong}%[<options>]
+% \credit{Writing\& editing, Methodology, Data curation}%[]
+
+% \author[]{Thi-Thao Tran}%[]
+% \credit{Writing\& editing, Visualization, Investigation}
+% \cortext[cor1]{Corresponding author; Email: \url{truong.phamvan@hust.edu.vn} }
+
+\begin{abstract}
+Semi-supervised medical image segmentation remains challenging due to {noisy pseudo-labels and insufficient exploitation of feature-space structures.} 
+To address these issues, we propose PUMix, a unified Mean-Teacher framework that jointly optimizes learning at both data and representation levels. At the data level, Asymmetric Uncertainty-Guided PatchMix (AUPM) provides dual-purpose regularization by rectifying unreliable pseudo-labels and hardening labeled samples to prevent overfitting to trivial patterns. At the representation level, Multi-Scale Prototype Representation (MSPR) strategy constructs temporally stable class prototypes derived from hierarchical features {to provide robust semantic anchors}. Building upon these prototypes, Structure-aware Prototype Contrastive Learning (SPCL) performs pixel-level contrastive learning to enforce intra-class compactness and inter-class separability, while exploiting global semantic anchors and latent geometric structures to reduce feature cluster confusion arising from noisy pseudo-labels. Comprehensive experiments on the ACDC and Synapse datasets demonstrate that PUMix achieves state-of-the-art performance, exhibiting superior generalization and precise boundary delineation, particularly under extremely limited supervision. Code is available at: \href{https://github.com/HUY-BK/PUMix}{https://github.com/HUY-BK/PUMix}
+\end{abstract}
+
+%\hl{Time: 8/9/26}
+% \hl{Bản minor: 30/9; sửa trực tiếp ở đây (bản cũ đã lưu)}
+% Keywords
+% Each keyword is separated by \sep
+\begin{keywords}
+ \sep Medical image segmentation
+ \sep Semi-supervised learning
+ \sep Prototype Contrastive Learning
+ \sep Asymmetric Patch Mixing
+\end{keywords}
+
+
+\maketitle
+
+% Main text
+\section{Introduction}
+%---------------------------------
+
+Accurate segmentation of anatomical structures and lesions in medical {images} is crucial for clinical applications, including computer-aided diagnosis, treatment planning, and disease monitoring. However, {it} remains challenging due to low contrast, anatomical variability, and ambiguous boundaries~\cite{litjens2017survey,wang2022medical}.
+Deep learning models, notably U-Net~\cite{ronneberger2015u} and its variants have achieved remarkable success in medical image segmentation~\cite{wang2022medical}. Nevertheless, {most} rely heavily on fully supervised learning, {requiring} large-scale datasets with dense pixel-level annotations. 
+In practice, acquiring such annotations is labor-intensive, costly, and requires {expertise}, limiting scalability and real-world deployment~\cite{jiao2024learning}.
+To address these challenges, Semi-Supervised Learning (SSL) has emerged as a promising paradigm. By leveraging limited labeled images alongside {abundant} unlabeled data, SSL reduces reliance on manual annotation~\cite{jiao2024learning,han2024deep}.
+
+
+Contemporary SSL {methods} primarily rely on pseudo-labeling and consistency regularization~\cite{han2024deep,yang2022survey}, with Mean Teacher ~\cite{tarvainen2017mean} as a representative approach. However, their effectiveness in medical imaging is limited by confirmation bias arising from noisy Teacher-generated pseudo-labels, {which} progressively compound during training~\cite{yu2019uncertainty}. Many methods {address} this issue by discarding ambiguous predictions and retaining only high-confidence pseudo-labels~\cite{sohn2020fixmatch, rizvedefense}. {However}, fixed thresholds {may overlook} informative hard pixels, exacerbating class imbalance and degrading generalization~\cite{wang2022semi}. 
+Recent studies have proposed data mixing techniques, such as MixUp~\cite{zhang2018mixup}, CutMix~\cite{yun2019cutmix}, or Copy-Paste~\cite{bai2023bidirectional}, to enhance sample diversity. 
+However, reliance on pseudo-labeling {makes} these models susceptible to confirmation bias, where noisy predictions reinforce false consistencies~\cite{wang2025data}. Furthermore, standard augmentations {such as} random cut-paste mixing {often ignore} regional uncertainty, inadvertently propagating noise into the training signal.
+
+Furthermore, existing {methods} predominantly optimize final pixel-level {outputs} independently, failing to fully exploit latent semantic structures in the feature space\cite{zhong2021pixel}. {Although} pixel- or voxel- level {contrastive learning} enables fine-grained boundary discrimination, its direct application {incurs} substantial computational overhead and sensitivity to pseudo-label noise~\cite{zhang2022region,chaitanya2020contrastive}. This issue is further exacerbated by unstable positive/negative pair selection  {from} unreliable predictions. To address these limitations, recent works leverage prototypes as semantic anchors  {for} contrastive learning~\cite{zhou2022rethinking,xu2022all}. By replacing exhaustive pixel-wise comparisons with class-specific prototype vectors, these methods enforce intra-class compactness and inter-class separability {facilitating} robust cross-label knowledge transfer  {and} stabilizing training against pseudo-label noise~\cite{lv2025clustering}.
+Despite these advances, {existing prototype-based approaches often construct class representatives from a single feature level, introducing an inherent trade-off.} Deep-layer features {are} semantically robust {but have lower} spatial resolution, often {obscuring} class boundaries. Conversely, shallow-layer features preserve fine spatial details but lack semantic discriminability due to limited channel dimensionality. Consequently, conventional single-scale prototypes fail to encapsulate the profound scale variance of medical anatomical structures. Furthermore, contrastive learning methods depend heavily on pseudo-labels to identify positive and negative pairs, often {overlooking} the geometric structural information encoded within the prototypes. This misalignment corrupts class prototypes and progressively erodes decision boundaries. These limitations {motivate} a robust multi-scale prototype learning paradigm that leverages geometric structure to guide pixel-level contrastive learning.
+
+Based on these observations, we develop PUMix, a unified semi-supervised framework that addresses prior limitations at both the data and feature representation levels through three complementary components. First, we propose a Asymmetric Uncertainty-Guided PatchMix, {which moves beyond} conventional stochastic mixing by strategically leveraging predictive entropy to govern bidirectional patch exchange. 
+{Specifically, AUPM rectifies} uncertain pseudo-labeled regions by using reliable labeled {patches while deliberately hardening labeled data with high-uncertainty unlabeled regions, thereby suppressing noise propagation and mitigating confirmation bias.} 
+{Second, to overcome the spatial detail loss typical of single-scale prototypes, we introduce} Multi-Scale Prototype Representation (MSPR). {By aggregating hierarchical decoder features from labeled data and reliable regions of unlabeled data and temporally updating the resulting prototypes through momentum, MSPR constructs stable semantic anchors that capture both global context and fine morphological details. Leveraging these prototypes, we develop Structure-aware Prototype Contrastive Learning (SPCL), a prototype-guided pixel-level contrastive mechanism that exploits geometric relations within the embedding space to screen reliable anchors and mine informative negatives, thereby promoting intra-class compactness and inter-class separability while reducing the influence of noisy pseudo-labels.
+The main contributions of this work are summarized as follows:
+\begin{itemize}
+    \item We introduce Asymmetric Uncertainty-Guided PatchMix (AUPM), an uncertainty-guided bidirectional mixing strategy that assigns uncertain regions asymmetric roles for unlabeled-data rectification and labeled-data hardening.
+    \item We propose Multi-Scale Prototype Representation (MSPR) to construct temporally stable class prototypes by integrating hierarchical decoder features and reliable evidence from both labeled and unlabeled data.
+    \item We develop Structure-aware Prototype Contrastive Learning (SPCL), a prototype-guided contrastive mechanism that exploits prototype geometry for reliability-aware anchor screening and negative mining under noisy pseudo-labels.
+    \item Extensive experiments on the ACDC and Synapse benchmarks demonstrate that PUMix establishes new state-of-the-art performance, proving its robustness and efficacy in semi-supervised medical image segmentation.
+\end{itemize}
+
+
+\section{Related Work}\label{sec:related_work}
+
+\subsection{Semi-supervised Medical Image Segmentation}
+
+To mitigate the {high} costs of pixel-level annotations, SSL has {become} a key paradigm in medical image analysis~\cite{litjens2017survey}. Early SSL {approaches explored} adversarial training~\cite{goodfellow2014generative}, {but} training instability and computational overhead have led to {the dominance of} pseudo-labeling~\cite{tarvainen2017mean} and consistency regularization~\cite{sohn2020fixmatch}. 
+Pseudo-labeling expands the training set but is susceptible to confirmation bias {from} noisy predictions~\cite{zheng2025semi}. To improve pseudo-label reliability, {existing methods employ} uncertainty estimation or confidence-based filtering~\cite{yu2019uncertainty,sohn2020fixmatch}. Rizve \textit{et al.}~\cite{rizvedefense} {prioritize} high confidence pseudo-labels with spatial augmentation {while} FreeMatch~\cite{wang2023freematch} and FlexMatch~\cite{zhang2021flexmatch} dynamically {adjust} confidence thresholds. However, {aggressive filtering may discard} ambiguous pixels, {underrepresentating} small or challenging classes and exacerbating class imbalance~\cite{wei2021crest}.
+
+Additionally, consistency regularization leverages the smoothness assumption that minor perturbations to data, features, or model parameters should not {significantly alter prediction} ~\cite{yang2023revisiting}. Mean Teacher~\cite{tarvainen2017mean} { is a representative approach that} provides stable supervision via EMA-updated model weights. Subsequent studies have explored diverse perturbation spaces and consistency learning strategies to {better exploit} unlabeled data. For instance, CPS~\cite{chen2021semi} enforces cross-supervision between parallel networks {while} MC-Net~\cite{wu2022mutual} and DTC~\cite{luo2021semi} {exploit} predictive discrepancies among multiple decoders or network branches. {Data-mixing strategies such as MixUp \cite{zhang2018mixup} and CutMix \cite{yun2019cutmix} improve generalization through sample interpolation or regional replacement, while ClassMix \cite{olsson2021classmix} introduces semantic-aware mixing based on predicted class regions. %More recently, BCP \cite{bai2023bidirectional} extends this paradigm through bidirectional copy-paste between labeled and unlabeled samples. 
+More recently, BCP \cite{bai2023bidirectional} performs bidirectional region exchange between labeled and unlabeled samples, while CL-MWF \cite{wu2026mix} introduces a multi-way fusion scheme to construct multiple labeled–unlabeled mixed views for cross-domain knowledge transfer.
+However, these schemes do not explicitly exploit local predictive uncertainty to regulate region exchange. In contrast, our AUPM enables targeted region exchange by adaptively deriving patch-wise masks from Teacher uncertainty, with the selected regions serving distinct roles in unlabeled-data rectification and labeled-data hardening.}
+
+%In parallel, data mixing paradigms initially formulated for classification tasks, such as MixUp~\cite{zhang2018mixup} and CutMix~\cite{yun2019cutmix}, have been successfully adapted to the segmentation domain through variants like ClassMix~\cite{olsson2021classmix}. In these adaptations, the mixing process is guided by predicted segmentation masks to preserve the foreground and background structure. More recently, bidirectional copy-paste strategies, exemplified by BCP~\cite{bai2023bidirectional} and CL-MWF~\cite{wu2026mix}, have been utilized to facilitate information exchange between labeled and unlabeled domains, thereby bridging the distribution gap between these datasets.
+
+\subsection{Contrastive and Prototype-based Learning for Semi-supervised Segmentation}
+Diverging from output-space constraints, contrastive learning {refines the geometric structure of the feature space by minimizing distances between positive pairs while separating negative samples~\cite{zhou2022rethinking}.}
+By {yielding} robust discriminative representations, this paradigm has achieved success in both supervised and self-supervised settings, as exemplified by SimCLR~\cite{chen2020simple} and MoCo~\cite{he2020momentum}.
+However, such instance-level strategies are not immediately transferable to segmentation tasks, which demand discrimination at the pixel or local region level. Furthermore, segmentation requires the preservation of fine geometric details at high resolutions, particularly along complex boundaries. To bridge this gap, numerous studies have extended the contrastive paradigm to pixel or region levels, treating individual pixels as independent training samples.
+Pioneering contributions, such as PC$^{2}$Seg~\cite{zhong2021pixel}, demonstrate that pixel-level contrastive learning with negative sample mining yields substantial improvements in segmentation accuracy.
+To mitigate the computational burden {of} high-resolution imagery, RC$^{2}$L~\cite{zhang2022region} extends the contrastive loss to the regional level, reducing complexity from $\mathcal{O}(n^{2})$ to $\mathcal{O}(n)$. Moreover, by focusing on hard positive pixels, Tang \textit{et al.}\cite{tang2024semi} proved the effectiveness of a multi-level contrastive learning. {Concurrently, prototype-based representation learning provides class-level semantic references that stabilize contrastive learning. Recent approaches further incorporate prototypes into semi-supervised segmentation; for instance, CPL~\cite{lv2025clustering} learns class-aware prototypes through clustering, whereas PAMT~\cite{zhang2025prototype} strengthens feature-space supervision using momentum-updated prototypes. By contrast, we construct class prototypes through MSPR from a unified hierarchical decoder representation  integrating reliable evidence from both labeled and unlabeled data. These prototypes provide SPCL with a global geometric reference for reliability-aware anchor screening and negative mining, extending their role beyond conventional semantic centers. }
+
+\section{Methodology}
+
+\subsection{Overview of the PUMix Framework}
+
+
+As illustrated in Fig.~\ref{fig:model_overview_1}, the proposed PUMix framework builds upon the Mean Teacher paradigm. It comprises a Student network ($f_{\theta}$) optimized via backpropagation and a Teacher network ($f_{\theta'}$) updated via an EMA of the Student weights ($\theta'_t = \alpha \theta'_{t-1} + (1-\alpha)\theta_t$, with momentum $\alpha=0.99$). Both networks utilize an identical U-Net backbone~\cite{ronneberger2015u}. We define the input dataset as $N$ labeled samples, denoted {by} $\mathcal{D}^L = \{(X_i^L, Y_i^L)\}_{i=1}^{N}$, {and} $M$ unlabeled samples, represented by $\mathcal{D}^U = \{X_i^U\}_{i=1}^{M}$.
+We {assume} that labeled data is significantly scarcer than unlabeled data, {i.e.,} $N \ll M$.
+%We define the dataset as consisting of $N$ labeled samples $\mathcal{D}^L = {(X_i^L, Y_i^L)}{i=1}^{N}$ and $M$ unlabeled samples $\mathcal{D}^U = {X_i^U}{i=1}^{M}$, with $N \ll M$.
+% {ImageModel/Model_update.pdf}
+\begin{figure}[pos=!t]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=\linewidth]{Model_update.pdf}
+\caption{Overall architecture of the proposed PUMix. The Teacher network generates pseudo-labels $\hat{Y}^{U}$ from weakly augmented unlabeled images. Labeled and unlabeled data are integrated via AUPM to produce mixed samples ($X_{\mathrm{mix}}, Y_{\mathrm{mix}}$), which are supervised by the Student network through $\mathcal{L}_{\mathrm{mix}}$, while original labeled data $X^L$ provide supervision via $\mathcal{L}_{\mathrm{sup}}$. Finally, MSPR aggregated hierarchical features drive prototype-based contrastive learning in SPCL, optimized via $\mathcal{L}_{\mathrm{CL}}$.}
+\label{fig:model_overview_1}
+\end{figure}
+
+During training, labeled images $X^L$ with standard augmentations are fed into the student to provide reliable supervision. Conversely, in the unlabeled branch $\mathcal{D}^U$, the system applies weak augmentation to images $X^U$ and feeds them into the Teacher network.
+This step generates confidence maps alongside pseudo-labels, to guide the overall learning trajectory.
+We integrate an Asymmetric Uncertainty-Guided PatchMix (AUPM) module that accepts strongly augmented unlabeled images $X^U$, weakly augmented labeled images $X^L$, and the confidence map derived from the Teacher. This module produces mixed images, denoted as $X_{\mathrm{mix}}^U$ and $X_{\mathrm{mix}}^L$.
+Finally, these mixed samples are forwarded to the Student network, where they are supervised by mixed pseudo-labels $Y_{\mathrm{mix}}^U$ and $Y_{\mathrm{mix}}^L$ ; this constraint compels the Student model to acquire robust feature representations. In parallel with the data mixing procedure, multi-scale decoder features from both networks are used to construct class prototypes via MSPR. These prototypes guide SPCL to enforce pixel-level discrimination and improve robustness to noisy pseudo-labels. The full optimization objective is described in 
+Section~\ref{subsec:loss}.
+
+% \begin{comment}
+% We define the overall objective function for optimizing the Student network as:
+% \begin{equation}
+% \mathcal{L_{\text{total}}}
+% = \mathcal{L}_{\mathrm{sup}}
+% + \lambda \mathcal{L}_{\mathrm{mix}}
+% + \beta\, \mathcal{L}_{\mathrm{CL}}
+% \end{equation}
+% Here, $\mathcal{L}_{\mathrm{sup}}$ denotes the standard supervised loss applied to labeled data, while $\mathcal{L}_{\mathrm{mix}}$ exploits the mixed samples generated by the AUPM module.
+% Additionally, $\mathcal{L}_{\mathrm{CL}}$ represents the structure-aware contrastive loss derived from the SPCL module.
+% The terms $\lambda$ and $\beta$ serve as hyperparameters that modulate the relative contribution of each loss component. 
+%     
+% \end{comment}
+
+
+%% Use \subsubsection, \paragraph, \subparagraph commands to 
+%% start 3rd, 4th and 5th level sections.
+%% Refer following link for more details.
+%% https://en.wikibooks.org/wiki/LaTeX/Document_Structure#Sectioning_commands
+\subsection{Asymmetric Uncertainty-Guided PatchMix}
+
+%In semi-supervised learning, Student networks frequently fall into rapid overfitting when subjected to limited labeled data, simultaneously displaying high susceptibility to perturbations originating from the Teacher model. 
+% inadvertently {facilitating noise diffusion}. 
+Traditional data augmentation approaches generally rely on random mixing protocols that neglect ambiguous areas, an oversight that inadvertently facilitates the diffusion of noise. To overcome these deficiencies, we move beyond blind data augmentation and propose a targeted, uncertainty-aware knowledge exchange mechanism. Termed Asymmetric Uncertainty-Guided PatchMix, this strategy leverages patch-wise predictive entropy to orchestrate an asymmetric, bidirectional copy-paste process that strictly governs the flow of information between the labeled and unlabeled domains.
+% {ImageModel/AUPM_final.png}
+%Khi nộp bản revise bắt buộc phải để các figure cùng directory với main.text
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+%\includegraphics[width=\linewidth]{ImageHuy/AUPM.pdf}
+\includegraphics[width=\linewidth]{AUPM_final.pdf}
+\caption{The proposed Asymmetric Uncertainty-Guided PatchMix (AUPM). Patch-wise entropy derives the mixing mask $\mathbf{M}$ for Unlabeled Data Rectification (UDR) and Labeled Data Hardening (LDH). UDR transplants reliable labeled patches to generate ($X_{\mathrm{mix}}^{U}$, $\hat{Y}_{\mathrm{mix}}^{U}$), while LDH injects uncertain unlabeled patches to harden labeled data ($X_{\mathrm{mix}}^{L}$, $Y_{\mathrm{mix}}^{L}$).}
+\label{fig:AUPM}
+\end{figure}
+Specifically, given an unlabeled image $X_{\mathrm{weak}}^{U} \in \mathbb{R}^{C \times H \times W}$ subjected to weak augmentation, the Teacher network generates a predictive probability map:
+\begin{equation}
+P = \mathrm{softmax}\bigl(f_{\theta'}(X_{\mathrm{weak}}^{U})\bigr),
+\label{eq:predict_weak}
+\end{equation}
+where the corresponding pseudo-label is derived via:
+\begin{equation}
+\hat{Y}^{U} = \arg\max_{c} P(c).
+\end{equation}
+Uncertainty at each spatial coordinate $(u,v)$ is quantified using the entropy function:
+% \begin{equation}
+% \mathcal{H}(u,v) = - \sum_{c=1}^{C} P_{u,v}(c)\log\bigl(P_{u,v}(c) + \epsilon\bigr).
+% \label{eq:entropy}
+% \end{equation}
+\begin{equation}
+\mathcal{H}(u,v) = - \sum\nolimits_{c=1}^{C} P_{u,v}(c)
+\log\bigl(P_{u,v}(c) + \epsilon\bigr).
+\label{eq:entropy}
+\end{equation}
+Subsequently, the image is partitioned into non-overlapping square patches of size $K \times K$ (where $K=16$, based on ablation studies). The uncertainty of each patch is computed as the mean entropy of all constituent pixels:
+\begin{equation}
+\mathcal{H}_{\mathrm{patch}}(p) = \frac{1}{K^2} \sum\nolimits_{(u,v) \in p} \mathcal{H}(u,v).
+\label{eq:patch_entropy}
+\end{equation}
+Aggregating uncertainty at the patch level preserves spatial context {and filters} out stochastic pixel-level disturbances. To construct the binary mixing mask $\mathbf{M} \in \{0,1\}^{H \times W}$, we first identify the subset $\mathcal{S}_{\text{top-}k}$ comprising the top-$k\%$ of patches with the highest $\mathcal{H}_{\mathrm{patch}}$ values. The mask value at each spatial coordinate $(u,v)$ {within} a patch $p$ is:
+\begin{equation}
+\mathbf{M}(u,v) = 
+\begin{cases} 
+1, & \text{if } (u,v) \in p \text{ and } p \in \mathcal{S}_{\text{top-}k}, \\
+0, & \text{otherwise}.
+\end{cases}
+\label{eq:mask_generation}
+\end{equation}
+Here, the threshold $k$ is randomly sampled from a uniform distribution, $k \sim \mathcal{U}(k_{\min}, k_{\max})$, at each training iteration. This dynamic sampling mechanism produces diverse mixing masks over time, enhancing the stochasticity and generalization capability of the data mixing process. The entropy ranking is relative to the patches of the current image, rather than an absolute uncertainty threshold. The sampled mixing ratio controls how much of the image is exchanged, whereas the entropy ranking controls where the exchange occurs.
+
+Distinct from traditional data mixing strategies that typically operate on samples with identical perturbation levels, AUPM establishes an asymmetric coordination mechanism. This approach optimizes knowledge exchange between labeled and unlabeled data through two auxiliary processes:
+
+\paragraph{Unlabeled Data Rectification (UDR):} We transplant reliable patches extracted from labeled images $X_{\mathrm{weak}}^{L}$, accompanied by their Ground truth $Y^{L}$, onto the high-uncertainty regions of unlabeled images subjected to strong augmentation $X_{\mathrm{strong}}^{U}$. This strategy rectifies areas where the Teacher network yields unreliable predictions by utilizing precise Ground truth information, thereby mitigating the propagation of noise to the Student model. The resulting mixed image and corresponding pseudo-label are defined as follows:
+\begin{align}
+X_{\mathrm{mix}}^{U} &= X_{\mathrm{strong}}^{U} \odot (1 - \mathbf{M}) + X_{\mathrm{weak}}^{L} \odot \mathbf{M},
+\label{eq:img_u_mix}\\
+\hat{Y}_{\mathrm{mix}}^{U} &= \hat{Y}^{U} \odot (1 - \mathbf{M}) + Y^{L} \odot \mathbf{M},
+\label{eq:label_u_mix}
+\end{align}
+where $\odot$ denotes element-wise multiplication.
+
+\paragraph{Labeled Data Hardening (LDH):} Conversely, AUPM proactively augments the complexity of the labeled dataset by injecting high-uncertainty patches extracted from unlabeled instances into labeled images. Integrating ambiguous or noisy regions into clean data compels the model to learn more robust feature representations, effectively alleviating overfitting on trivial samples. This formulation is expressed by:
+\begin{align}
+X_{\mathrm{mix}}^{L} &= X_{\mathrm{weak}}^{L} \odot (1 - \mathbf{M}) + X_{\mathrm{strong}}^{U} \odot \mathbf{M},
+\label{eq:img_l_mix}\\
+Y_{\mathrm{mix}}^{L} &= Y^{L} \odot (1 - \mathbf{M}) + \hat{Y}^{U} \odot \mathbf{M}.
+\label{eq:label_l_mix}
+\end{align}
+\textcolor{blue}{The two directions have complementary purposes despite sharing the same mask. In UDR, selected regions receive ground-truth supervision, whereas unselected regions retain their original pseudo-labels. In LDH, selected regions retain unlabeled content and its associated pseudo-labels, while the surrounding labeled content retains ground-truth supervision. Thus, LDH does not directly correct the pseudo-labels of the inserted patches; instead, it exposes the Student to difficult regions within a labeled context.} By enforcing pixel-wise alignment between image and label patches, AUPM encourages the Student network to learn spatially coherent semantic representations. Moreover, it facilitates context-aware inference: embedding high-uncertainty regions into confidently labeled contexts compels the Student to leverage surrounding anatomical cues for segmenting challenging unlabeled patches. To prevent training divergence and deviation from the optimal trajectory, we maintain an independent supervised branch with standard augmentation, ensuring that reliable ground-truth gradients dominate the optimization process The complete step-by-step execution pipeline of the AUPM module, spanning from uncertainty-guided mask generation to bidirectional asymmetric mixing, is summarized in \textbf{Algorithm~\ref{alg:AUPM}}.
+
+
+
+\begin{algorithm}[!h]
+\caption{Asymmetric Uncertainty-Guided PatchMix (AUPM)}\label{alg:AUPM}
+\begin{algorithmic}[1]
+\Statex \hspace{-\algorithmicindent}\textbf{Input:}
+Labeled data $(X_{\mathrm{weak}}^{L}, Y^{L})$, 
+Unlabeled data $X_{\mathrm{weak}}^{U}, X_{\mathrm{strong}}^{U}$
+
+\Statex \hspace{-\algorithmicindent}\textbf{Require:}
+Teacher network $f_{\theta'}$, Patch size $K$, Mixing ratio $k \sim \mathcal{U}(k_{\min}, k_{\max})\%$
+
+
+\Statex \hspace{-\algorithmicindent}\textbf{Output:}
+Mixed augmented data $(X_{\mathrm{mix}}^{L}, Y_{\mathrm{mix}}^{L})$ and
+$(X_{\mathrm{mix}}^{U}, \hat{Y}_{\mathrm{mix}}^{U})$
+
+\State \textbf{// Step 1: Uncertainty Estimation \& Pseudo-labeling}
+\State Generate probability map: $P \leftarrow \mathrm{softmax}\bigl(f_{\theta'}(X_{\mathrm{weak}}^{U})\bigr)$
+\State Generate pseudo-label: $\hat{Y}^{U}(u,v) \leftarrow \arg\max_{c} P(c|u,v)$
+
+\State Compute pixel-wise entropy map $\mathcal{H} \in \mathbb{R}^{H \times W}$ via Eq.~\eqref{eq:entropy}
+
+\State \textbf{// Step 2: Patch-wise Mask Generation}
+\State Divide $\mathcal{H}$ into non-overlapping grids of size $K \times K$
+\For{each grid patch $p$}
+    \State Compute average entropy: $\mathcal{H}_{patch}(p) \leftarrow \frac{1}{K^2}\sum_{(u,v)\in p} \mathcal{H}(u,v)$
+\EndFor
+\State Identify $\mathcal{S}_{top\_k}$ as the set of patches with the top-$k\%$ highest $\mathcal{H}_{patch}$
+\State Initialize binary mask $\mathbf{M} \leftarrow \mathbf{0}_{H \times W}$
+\State Assign $\mathbf{M}(u,v) \leftarrow 1$ for all $(u,v) \in p$ where $p \in \mathcal{S}_{top\_k}$
+
+\State \textbf{// Step 3: Bidirectional Asymmetric Mixing}
+\State \textit{/* Unlabeled Data Rectification ($L \rightarrow U$) */}
+\State $X_{\mathrm{mix}}^{U} \leftarrow X_{\mathrm{strong}}^{U} \odot (1 - \mathbf{M}) + X_{\mathrm{weak}}^{L} \odot \mathbf{M}$
+\State $\hat{Y}_{\mathrm{mix}}^{U} \leftarrow \hat{Y}^{U} \odot (1 - \mathbf{M}) + Y^{L} \odot \mathbf{M}$
+
+\State \textit{/* Labeled Data Hardening ($U \rightarrow L$) */}
+\State $X_{\mathrm{mix}}^{L} \leftarrow X_{\mathrm{weak}}^{L} \odot (1 - \mathbf{M}) + X_{\mathrm{strong}}^{U} \odot \mathbf{M}$
+\State $Y_{\mathrm{mix}}^{L} \leftarrow Y^{L} \odot (1 - \mathbf{M}) + \hat{Y}^{U} \odot \mathbf{M}$
+
+\State \Return $(X_{\mathrm{mix}}^{L}, Y_{\mathrm{mix}}^{L})$ and $(X_{\mathrm{mix}}^{U}, \hat{Y}_{\mathrm{mix}}^{U})$
+\end{algorithmic}
+\end{algorithm}
+
+
+% \begin{comment}
+%     
+% 
+% \begin{algorithm}[!h]
+% \small
+% \caption{Asymmetric Uncertainty-Guided PatchMix (AUPM)}\label{alg:AUPM}
+% \begin{algorithmic}[1]
+% \Statex \hspace{-\algorithmicindent}\textbf{Input:}
+% Labeled data $(X_{\mathrm{weak}}^{L}, Y^{L})$, 
+% Unlabeled data $X_{\mathrm{weak}}^{U}, X_{\mathrm{strong}}^{U}$
+% 
+% \Statex \hspace{-\algorithmicindent}\textbf{Require:}
+% Teacher network $f_{\theta'}$, Patch size $K$, Mixing ratio $k \sim \mathcal{U}(k_{\min}, k_{\max})\%$
+% 
+% 
+% \Statex \hspace{-\algorithmicindent}\textbf{Output:}
+% Mixed augmented data $(X_{\mathrm{mix}}^{L}, Y_{\mathrm{mix}}^{L})$ and
+% $(X_{\mathrm{mix}}^{U}, \hat{Y}_{\mathrm{mix}}^{U})$
+% 
+% \State \textbf{// Step 1: Uncertainty Estimation \& Pseudo-labeling}
+% \State Generate probability map: $P \leftarrow \mathrm{softmax}\bigl(f_{\theta'}(X_{\mathrm{weak}}^{U})\bigr)$
+% \State Generate pseudo-label: $\hat{Y}^{U}(u,v) \leftarrow \arg\max_{c} P(c|u,v)$
+% 
+% \State Compute pixel-wise entropy map $\mathcal{H} \in \mathbb{R}^{H \times W}$ via Eq.~\eqref{eq:entropy}
+% 
+% \State \textbf{// Step 2: Patch-wise Mask Generation}
+% \State Divide $\mathcal{H}$ into non-overlapping grids of size $K \times K$
+% \For{each grid patch $p$}
+%     \State Compute average entropy: $\mathcal{H}_{patch}(p) \leftarrow \frac{1}{K^2}\sum_{(u,v)\in p} \mathcal{H}(u,v)$
+% \EndFor
+% \State Identify $\mathcal{S}_{top\_k}$ as the set of patches with the top-$k\%$ highest $\mathcal{H}_{patch}$
+% \State Initialize binary mask $\mathbf{M} \leftarrow \mathbf{0}_{H \times W}$
+% \State Assign $\mathbf{M}(u,v) \leftarrow 1$ for all $(u,v) \in p$ where $p \in \mathcal{S}_{top\_k}$
+% 
+% \State \textbf{// Step 3: Bidirectional Asymmetric Mixing}
+% \State \textit{/* Unlabeled Data Rectification ($L \rightarrow U$) */}
+% \State $X_{\mathrm{mix}}^{U} \leftarrow X_{\mathrm{strong}}^{U} \odot (1 - \mathbf{M}) + X_{\mathrm{weak}}^{L} \odot \mathbf{M}$
+% \State $\hat{Y}_{\mathrm{mix}}^{U} \leftarrow \hat{Y}^{U} \odot (1 - \mathbf{M}) + Y^{L} \odot \mathbf{M}$
+% 
+% \State \textit{/* Labeled Data Hardening ($U \rightarrow L$) */}
+% \State $X_{\mathrm{mix}}^{L} \leftarrow X_{\mathrm{weak}}^{L} \odot (1 - \mathbf{M}) + X_{\mathrm{strong}}^{U} \odot \mathbf{M}$
+% \State $Y_{\mathrm{mix}}^{L} \leftarrow Y^{L} \odot (1 - \mathbf{M}) + \hat{Y}^{U} \odot \mathbf{M}$
+% 
+% \State \Return $(X_{\mathrm{mix}}^{L}, Y_{\mathrm{mix}}^{L})$ and $(X_{\mathrm{mix}}^{U}, \hat{Y}_{\mathrm{mix}}^{U})$
+% \end{algorithmic}
+% \end{algorithm}
+% \end{comment}
+\subsection{Multi-Scale Prototype Representation Strategy}
+%In pixel-level contrastive learning, prototypes transcend their role as mere class centroids to fundamentally govern the geometric topology of the embedding space.  
+In pixel-level contrastive learning, prototypes {extend beyond} class centroids {to shape the geometry of the embedding space.} Consequently, the fidelity of these prototypes exerts a direct influence on the stability of the contrastive loss and the delineability of semantic boundaries. 
+Motivated by this insight, we introduce the Multi-Scale Prototype Representation (MSPR) strategy to construct robust class prototypes within a unified embedding space. By aggregating multi-scale decoder features and stabilizing prototype evolution via a momentum-based update mechanism, MSPR produces semantically rich class prototypes that simultaneously capture global anatomical context and local morphological details, effectively guiding the contrastive learning process. \textcolor{blue}{ A prototype constructed from a single decoder level may emphasize either spatial detail or high-level semantics. MSPR combines these complementary sources before estimating class centroids. Its design separates two tasks: constructing a common multi-scale feature representation and maintaining class references across successive mini-
+batches.}
+
+Specifically, we extract feature maps from the Student and Teacher networks across three consecutive decoder layers, denoted respectively as $\mathbf{D}_1 \in \mathbb{R}^{C_1 \times H_1 \times W_1}$, $\mathbf{D}_2 \in \mathbb{R}^{C_2 \times H_2 \times W_2}$, and $\mathbf{D}_3 \in \mathbb{R}^{C_3 \times H_3 \times W_3}$. Here, $\mathbf{D}_3$ corresponds to the deepest layer, possessing the lowest spatial resolution yet encapsulating the most profound semantic richness, satisfying the constraints $H_3 \le H_2 \le H_1$ and $W_3 \le W_2 \le W_1$. To harmonize multi-scale information into a coherent representation space, we align higher-resolution feature maps to the spatial dimensions of $\mathbf{D}_3$ utilizing bilinear interpolation $\mathcal{U}(\cdot)$:
+\[
+\mathcal{U}(\mathbf{D}_i) \in \mathbb{R}^{C_i \times H_3 \times W_3}, \quad i \in \{1,2\}.
+\]
+Subsequently, these features are concatenated along the channel dimension to synthesize a unified coarse feature space. Concatenation preserves distinct channel-wise information rather than averaging features across scales:
+\begin{equation}
+\mathbf{F} = \mathrm{Concat}\bigl(\mathcal{U}(\mathbf{D}_1), \mathcal{U}(\mathbf{D}_2), \mathbf{D}_3\bigr) \in \mathbb{R}^{C_{\sum} \times H_3 \times W_3},
+\end{equation}
+where $C_{\sum} = C_1 + C_2 + C_3$. For every spatial coordinate $x \in \{1,\dots,H_3\} \times \{1,\dots,W_3\}$, the corresponding feature vector is defined as $\mathbf{F}(x) \in \mathbb{R}^{C_{\sum}}$. The feature space $\mathbf{F}$ associated with the Teacher network is derived from unlabeled images under weak augmentation to preserve stability, whereas the feature space $\mathbf{F}$ of the Student network is learned from labeled images under direct ground-truth supervision. This dual sourcing strategy ensures that prototypes assimilate precise semantic knowledge from authentic labels while simultaneously encompassing the underlying data distribution inherent in unlabeled samples.
+%The Teacher's feature space $\mathbf{F}$ is extracted from weakly augmented unlabeled images for stability, whereas the Student's is supervised directly by ground-truth labels. This dual sourcing strategy ensures that prototypes assimilate precise semantic knowledge from authentic labels while simultaneously encompassing the underlying data distribution inherent in unlabeled samples.
+
+
+%\paragraph{Class-wise Prototype Estimation.}
+For every semantic class $c \in \{0, \dots, N-1\}$, we derive a transient prototype within the current mini-batch via Masked Average Pooling (MAP) applied to the unified feature space $\mathbf{F}$ spanning both Student and Teacher networks. Regarding labeled data, the class-specific mask is extracted directly from the Ground Truth annotations $Y^{L}$. Conversely, for unlabeled instances, we mitigate the impact of noisy pseudo-labels by exclusively incorporating pixels where the Teacher network's prediction confidence surpasses a predefined threshold $\tau$. Formally, the centroid prototype for class $c$ within the immediate mini-batch is computed as:
+\begin{equation}
+\boldsymbol{\mu}_c
+=
+\frac{
+\sum\nolimits_{x}
+\mathbb{I}\bigl(M(x)=c\bigr)\,\mathbf{F}(x)
+}{
+\sum\nolimits_{x}
+\mathbb{I}\bigl(M(x)=c\bigr)
++\epsilon
+},
+\end{equation}
+where $\mathbb{I}(\cdot)$ denotes the indicator function, returning $1$ if the enclosed condition holds and $0$ otherwise. The term $M(x)$ represents the label assignment at spatial coordinate $x$. For labeled imagery, $M(x)$ aligns with $Y^{L}(x)$; in the context of unlabeled samples, $M(x)$ adopts the pseudo-label $\hat{Y}^{U}(x)$ strictly at locations satisfying $\mathrm{conf}(x) > \tau$ (defaulting to $\tau=0.9$), where $\mathrm{conf}(x) = \max_{c} P_c(x)$ and $P$ is derived via Eq. \eqref{eq:predict_weak}.
+% \textcolor{red}{By aggregating features from labeled samples and high-confidence unlabeled regions into shared class prototypes, the prototype space functions as an effective knowledge transfer medium, propagating reliable semantic supervision from annotated data to the unlabeled distribution.}
+By aggregating features from labeled samples and high-confidence unlabeled regions into shared class prototypes, the prototype space serves as an effective medium for knowledge transfer, propagating reliable semantic supervision from annotated data to the unlabeled data.
+To cultivate a robust embedding manifold and circumvent volatile fluctuations between mini-batches, we maintain a persistent global prototype $\mathbf{p}_c \in \mathbb{R}^{C_{\sum}}$ for each category. These global representations are refined using an EMA mechanism:
+\begin{equation}
+\mathbf{p}_c^{(t)}
+=
+\alpha\,\mathbf{p}_c^{(t-1)}
++
+(1-\alpha)\,\boldsymbol{\mu}_c^{(t)},
+\qquad
+\mathbf{p}_c^{(t)}
+\leftarrow
+\frac{\mathbf{p}_c^{(t)}}{\lVert \mathbf{p}_c^{(t)} \rVert_2},
+\end{equation}
+where $\alpha$ represents the momentum coefficient. We apply $\ell_2$ normalization to preserve the geometric stability of the prototypes, thereby establishing optimal conditions for cosine similarity computations in subsequent learning stages.
+
+\subsection{Structure-aware Prototype Contrastive Learning}
+Leveraging the robust class prototypes constructed by the MSPR strategy, we introduce Structure-aware Prototype Contrastive Learning (SPCL) (as illustrated in Fig.~\ref{fig:spcl_view}). This framework addresses the semantic drift and error accumulation inherent in conventional pseudo-label-based contrastive learning. SPCL operates as a structural regularizer, enforcing strict intra-class compactness and maximizing inter-class distance to establish a robust, noise-resilient embedding manifold.
+% {ImageModel/SPCL_PR.pdf}
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=\linewidth]{SPCL_PR.pdf}
+\caption{The proposed Structure-aware Prototype Contrastive Learning (SPCL) paradigm.}
+\label{fig:spcl_view}
+\end{figure}
+To facilitate contrastive learning within a unified representation manifold, the coarse feature vector $\mathbf{F}(x)$ at each pixel location $x$ undergoes mapping via a linear projector $\mathcal{P}(\cdot)$. We implement this component using a $1\times1$ convolution to ensure a stable transformation into an embedding space of lower dimensionality. Subsequently, we apply $\ell_2$ normalization to derive the pixel embedding vector:
+\begin{equation}
+\mathbf{z}(x)
+=
+\frac{\mathcal{P}(\mathbf{F}(x))}{\|\mathcal{P}(\mathbf{F}(x))\|_2}.
+\end{equation}
+Analogously, we project each class prototype $\mathbf{p}_c$ into this identical embedding subspace and normalize it to obtain the prototype embeddings $\mathbf{q}_{c}$:
+\begin{equation}
+\mathbf{q}_c
+=
+\frac{\mathcal{P}(\mathbf{p}_c)}{\|\mathcal{P}(\mathbf{p}_c)\|_2}.
+\end{equation}
+% We quantify the affinity between two embedding vectors using cosine similarity:
+% \begin{equation}
+% \mathrm{Sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^{\top}\mathbf{b}}{\|\mathbf{a}\|_2\,\|\mathbf{b}\|_2}.
+% \end{equation}
+The affinity between embedding vectors is quantified via cosine similarity, defined as the inner product of their $L_2$-normalized counterparts: $\mathrm{Sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^{\top}\mathbf{b}$. Using the same projector for pixels and prototypes makes their similarities comparable in a common embedding space. Normalization removes the direct influence of vector magnitude on the similarity score, so selection depends on relative angular alignment rather than feature norm.
+
+To construct reliable contrastive pairs under noisy pseudo-labels, our SPCL framework adopts a selective sample mining strategy for anchor and negative selection. It identifies robust samples by combining the Teacher’s prediction confidence with the geometric consistency between pixel and prototype embeddings. The Teacher network provides a confidence score $\mathrm{conf}(x)$ for each pixel $x$, derived from the {output} probability distribution $P$. Concurrently, we compare the pixel embedding against the complete set of prototypes to identify the classes associated with the nearest and most distant prototypes:
+\begin{align}
+c_{\max}(x) &= \arg\max_{c \in \{0, \dots, N-1\}} \mathrm{sim}\bigl(\mathbf{z}(x), \mathbf{q}_c\bigr), \\
+c_{\min}(x) &= \arg\min_{c \in \{0, \dots, N-1\}} \mathrm{sim}\bigl(\mathbf{z}(x), \mathbf{q}_c\bigr).
+\end{align}
+\paragraph{Anchor Pixels}
+We designate a pixel $x$ as an anchor instance $a$ only if it satisfies:
+\begin{equation}
+\mathrm{conf}(x) > \tau
+\quad \wedge \quad
+c_{\mathrm{min}}(x) \neq \hat{Y}(x),
+\end{equation}
+where $\hat{Y}(x)$ represents the pseudo-label assigned to pixel $x$. This ensures that only highly confident predictions contribute to learning, while the auxiliary geometric constraint discards confident yet ambiguous samples (i.e., pixels incorrectly assigned to the farthest prototype), preventing early-stage confirmation bias when prototypes have not yet converged and the embedding space remains distorted by pseudo-label noise. \textcolor{blue}{ Importantly, the anchor criterion does
+not require the pseudo-label to match the nearest prototype. It rejects assignment to the farthest prototype. This less restrictive condition allows confident pixels to participate even when their embeddings have not yet fully aligned with their class centers. Confidence and prototype geometry are therefore complementary filters, rather than interchangeable estimates of label correctness.}
+%The confidence threshold guarantees that only predictions with high reliability contribute to the contrastive learning process, whereas the geometric constraint involving $c_{\mathrm{min}}$ functions as an auxiliary structural filter designed to discard samples that are confident yet geometrically ambiguous. This strategy eliminates pixels whose predicted labels coincide with the label of the farthest prototype, preventing geometric inconsistencies between local classification and global representation, particularly during early training when prototypes have not yet converged and the embedding manifold remains distorted by pseudo-label noise.
+%This strategy rectifies discrepancies between local classification and global representation, a critical adjustment during initial training phases when prototypes lack convergence, and the embedding manifold remains distorted by pseudo-label noise. 
+%By fusing these complementary cues, we alleviate confirmation bias and ensure the integrity of the anchor set.
+\paragraph{Positive Samples}
+For every anchor instance $a$, we establish the positive counterpart as the class prototype corresponding to the pseudo-label of the anchor, denoted by $\mathbf{q}^{+}(a) = \mathbf{q}_{\hat{Y}(a)}$. The temperature-scaled similarity is subsequently computed as:
+\begin{equation}
+    s^{+}(a) = \mathrm{Sim}\bigl(\mathbf{z}(a), \mathbf{q}_{\hat{Y}(a)}\bigr) / \tau_c,
+\end{equation}
+where $\tau_c$ represents the temperature hyperparameter, set to $0.07$ by default\cite{he2020momentum}. Using EMA-stabilized multi-scale prototypes as global semantic centers instead of individual pixels reduces computational overhead and guides anchors toward robust representations.
+%Utilizing MSPR prototypes as positive references, rather than isolated pixels, substantially curtails the computational overhead inherent in conventional pixel-level contrastive frameworks. Furthermore, as these prototypes are synthesized from multi-scale features and stabilized through Exponential Moving Average (EMA) updates, they function as global semantic centers. This mechanism effectively steers anchors toward robust class representations, thereby minimizing susceptibility to local noise patterns.
+
+\paragraph{Negative Samples}
+The discriminative capacity of the embedding manifold relies heavily on the quality and diversity of negative samples, making an effective mining strategy pivotal. Initially, we treat pixels within the anchor set that bear pseudo-labels distinct from the current anchor as reliable negatives:
+\begin{equation}
+\mathcal{N}_A(a)
+=
+\{\, u \mid u \in \mathcal{A},\ \hat{Y}(u) \neq \hat{Y}(a) \,\},
+\end{equation}
+where $\mathcal{A}$ denotes the set of all valid anchors in the minibatch. However, relying exclusively on $\mathcal{N}_A(a)$ often neglects ambiguous pixels, which results in restricted gradient signals for learning discriminative relations among classes. Consequently, the SPCL framework incorporates an auxiliary negative set, denoted as $\mathcal{N}_B$, derived from pixels not selected as anchors. Specifically, a pixel $u$ qualifies for inclusion in $\mathcal{N}_B$ if the label of its nearest prototype is consistent with its pseudo-label, provided this label differs from that of the anchor:
+% \begin{equation}
+% \mathcal{N}_B(a)
+% =
+% \{\, u \mid c_{\mathrm{max}}(u)=\hat{Y}(u),\ \hat{Y}(u)\neq\hat{Y}(a) \,\}.
+% \end{equation}
+\begin{equation}
+\mathcal{N}_B(a)=\left\{u\mid \textcolor{blue}{\operatorname{conf}(u)\leq\tau},
+c_{\max}(u)=\hat{Y}(u),\ \hat{Y}(u)\neq\hat{Y}(a)\right\}.
+\end{equation}
+Although these samples fail to satisfy the probability confidence threshold required for anchor status, the geometric correspondence between pixel and prototype indicates the presence of latent anatomical structures. Incorporating such pixels enriches the distribution density within the embedding space, thereby compelling the Student network to refine decision boundaries and enhance the separation between adjacent anatomical entities. The comprehensive negative set for anchor $a$ is defined as:
+\begin{equation}
+\mathcal{N}(a) = \mathcal{N}_A(a) \cup \mathcal{N}_B(a).
+\end{equation}
+\textcolor{blue}{The two negative sets use different evidence for sample reliability. The first inherits the anchor selection criteria; the
+second admits pixels whose nearest prototype agrees with their pseudo-label. The latter can recover useful negatives
+otherwise excluded by confidence filtering. Since the final set is a union, overlapping members are not counted twice.}
+
+%\paragraph{Contrastive Loss Function.}
+Building upon the established positive and negative sets, we structure the contrastive objective for each anchor $a$ following the InfoNCE paradigm \cite{oord2018representation}. This formulation seeks to minimize the geodesic distance to the corresponding class prototype while simultaneously expelling negative instances:
+\begin{equation}
+\mathcal{L}_{\mathrm{CL}}(a)
+=
+-\log
+\frac{
+\exp\bigl(s^{+}(a)\bigr)
+}{
+\exp\bigl(s^{+}(a)\bigr)
++
+\sum\limits_{u \in \mathcal{N}(a)}
+\exp\!\left(
+\frac{\mathrm{Sim}\bigl(\mathbf{z}(a), \mathbf{z}(u)\bigr)}{\tau_c}
+\right)
+}.
+\end{equation}
+\textcolor{blue}{The numerator represents attraction toward the assigned class prototype, whereas the denominator contrasts this
+reference against selected negative pixel embeddings. Minimizing the objective increases the relative similarity of
+the positive pair compared with negative pairs, connecting the temporally stabilized class representation of MSPR to
+pixel-level discrimination in SPCL.} We compute the global contrastive loss over the mini-batch by taking the mean value across all valid anchors:
+\begin{equation}
+\mathcal{L}_{\mathrm{CL}}
+=
+\frac{1}{|\mathcal{A}|}
+\sum_{a \in \mathcal{A}}
+\mathcal{L}_{\mathrm{CL}}(a).
+\label{eq:spcl}
+\end{equation}
+
+\subsection{Overall optimization objective}
+\label{subsec:loss}
+% The overall {loss} comprises three components: supervised loss ($\mathcal{L}_{\mathrm{sup}}$), image mixing loss ($\mathcal{L}_{\mathrm{mix}}$), and contrastive loss ($\mathcal{L}_{\mathrm{CL}}$). For labeled data, $\mathcal{L}_{\mathrm{sup}}$ aggregates Cross-Entropy (CE) and Dice losses to optimize pixel-wise classification and spatial overlap:
+% \begin{equation}
+% \mathcal{L}_{\mathrm{sup}}
+% =
+% {\mathrm{CE}}\bigl(f_{\theta}(X_{\mathrm{sup}}^{L}), Y_{\mathrm{sup}}^{L}\bigr) + {\mathrm{Dice}}\bigl(f_{\theta}(X_{\mathrm{sup}}^{L}), Y_{\mathrm{sup}}^{L}\bigr).
+% \label{eq:loss_sup}
+% \end{equation}
+% Similarly, the AUPM-generated mixed pairs, delineated in Eqs.~\eqref{eq:img_u_mix}--\eqref{eq:label_l_mix}, are concatenated as $X_{\mathrm{mix}} = [X_{\mathrm{mix}}^{L}, X_{\mathrm{mix}}^{U}]$ and $Y_{\mathrm{mix}} = [Y_{\mathrm{mix}}^{L}, \hat{Y}_{\mathrm{mix}}^{U}]$. To enforce consistency across this augmented domain, the mixing loss is computed as:
+% \begin{equation}
+% \mathcal{L}_{\mathrm{mix}} = {\mathrm{CE}}\bigl(f_{\theta}(X_{\mathrm{mix}}), Y_{\mathrm{mix}}\bigr) + {\mathrm{Dice}}\bigl(f_{\theta}(X_{\mathrm{mix}}), Y_{\mathrm{mix}}\bigr).
+% \label{eq:loss_mix}
+% \end{equation}
+% Finally, the mixed images $X_{\mathrm{mix}}$ are encoded to extract features $\mathbf{F}_{\mathrm{mix}}$ for the contrastive objective $\mathcal{L}_{\mathrm{CL}}$ (Eq.~\eqref{eq:spcl}), establishing a hybrid embedding manifold. The total loss optimizing the Student network is defined as:
+% \begin{equation}
+% \mathcal{L} = \mathcal{L}_{\mathrm{sup}} + \lambda\,\mathcal{L}_{\mathrm{mix}} + \beta\,\mathcal{L}_{\mathrm{CL}},
+% \end{equation}
+% where $\lambda$ follows a Gaussian ramp-up schedule, and $\beta$ is a constant applied post-warmup once pseudo-label generation stabilizes.
+
+We formulate a comprehensive objective function comprising three primary components: standard supervised loss, bidirectional image mixing loss, and contrastive loss. Specifically, regarding the labeled dataset, we compute the standard supervised loss, denoted as $\mathcal{L}_{\mathrm{sup}}$, using predictions derived from standard-augmented images $X_{\mathrm{sup}}^{L}$ against their corresponding ground truth annotations $Y_{\mathrm{sup}}^{L}$. To holistically optimize both pixel-level classification precision and the spatial overlap of anatomical structures, we define this term as the aggregate of Cross-Entropy (CE) \cite{ronneberger2015u} and Dice loss \cite{milletari2016v}:
+\begin{equation}
+\mathcal{L}_{\mathrm{sup}}
+=
+{\mathrm{CE}}\bigl(f_{\theta}(X_{\mathrm{sup}}^{L}), Y_{\mathrm{sup}}^{L}\bigr) + {\mathrm{Dice}}\bigl(f_{\theta}(X_{\mathrm{sup}}^{L}), Y_{\mathrm{sup}}^{L}\bigr).
+\label{eq:loss_sup}
+\end{equation}
+
+Concurrently, the mixed image and label pairs generated by the AUPM module, as delineated in Eqs.~\eqref{eq:img_u_mix}--\eqref{eq:label_l_mix}, are amalgamated into a consolidated dataset via concatenation: $X_{\mathrm{mix}} = [X_{\mathrm{mix}}^{L}, X_{\mathrm{mix}}^{U}]$ and $Y_{\mathrm{mix}} = [Y_{\mathrm{mix}}^{L}, \hat{Y}_{\mathrm{mix}}^{U}]$. We subsequently compute the mixing loss $\mathcal{L}_{\mathrm{mix}}$ over this unified collection to enforce model consistency throughout the augmented data domain:
+\begin{equation}
+\mathcal{L}_{\mathrm{mix}}
+=
+{\mathrm{CE}}\bigl(f_{\theta}(X_{\mathrm{mix}}), Y_{\mathrm{mix}}\bigr) + {\mathrm{Dice}}\bigl(f_{\theta}(X_{\mathrm{mix}}), Y_{\mathrm{mix}}\bigr).
+\label{eq:loss_mix}
+\end{equation}
+
+Both the labeled and unlabeled mixed images, denoted as $X_{\mathrm{mix}}^{L}$ and $X_{\mathrm{mix}}^{U}$ respectively, traverse the Student network to extract the feature set $\mathbf{F}_{\mathrm{mix}}$. We subsequently apply the contrastive objective $\mathcal{L}_{\mathrm{CL}}$, as delineated in Eq.~\eqref{eq:spcl}. This strategy establishes a hybrid embedding manifold wherein features derived from both labeled and unlabeled data actively participate in the contrastive learning process. Ultimately, the aggregate loss function governing the optimization of the Student network is formulated as:
+\begin{equation}
+\mathcal{L}
+=
+\mathcal{L}_{\mathrm{sup}}
++
+\lambda\,\mathcal{L}_{\mathrm{mix}}
++
+\beta\,\mathcal{L}_{\mathrm{CL}},
+\end{equation}
+where the weighting coefficient $\lambda$ evolves according to a Gaussian Ramp-up schedule. Conversely, the parameter $\beta$ remains at zero during the initial training phase; after the warm-up period, once pseudo-label generation stabilizes, we assign it a constant value.
+
+\begin{algorithm}[!t]
+%\footnotesize 
+%\small
+\caption{Overall Training Pipeline of \textbf{PUMix}}
+\label{alg:overall}
+\begin{algorithmic}[1]
+
+\Statex \textbf{Input:} Labeled dataset $\mathcal{D}^{L}=\{(X_i^{L},Y_i^{L})\}$, Unlabeled dataset $\mathcal{D}^{U}=\{X_j^{U}\}$
+\Statex \textbf{Require:} Student $f_{\theta}$, Teacher $f_{\theta'}$, max epochs $E$, warm-up $E_w$, lr $\eta$, params $\lambda, \beta, \alpha$
+\State Initialize Teacher weights $\theta' \leftarrow \theta$
+
+\For{epoch $e=1$ to $E$}
+    \State Update consistency weight $\lambda$ via Gaussian ramp-up
+    \For{mini-batch $(X^{L},Y^{L}) \sim \mathcal{D}^{L}$ and $X^{U} \sim \mathcal{D}^{U}$}
+
+        \State \textit{/* 1. Data Augmentation \& Teacher Forward Pass */}
+        \State $X_{\mathrm{weak}}^{U}, X_{\mathrm{strong}}^{U} \leftarrow \mathrm{WeakAug}(X^{U}), \mathrm{StrongAug}(X^{U})$
+        \State $(X_{\mathrm{sup}}^{L}, Y_{\mathrm{sup}}^{L}), (X_{\mathrm{weak}}^{L}, Y_{\mathrm{weak}}^{L}) \leftarrow \mathrm{StdAug}(X^{L}, Y^{L}), \mathrm{WeakAug}(X^{L}, Y^{L})$; 
+        \State $\hat{Y}^{U}, \mathbf{F}^{U} \leftarrow f_{\theta'}(X_{\mathrm{weak}}^{U})$ 
+        
+        \State \textit{/* 2. Data Mixing (AUPM) \& Student forward Pass */}
+        \State $(X^{L}_{\mathrm{mix}}, Y^{L}_{\mathrm{mix}}), (X^{U}_{\mathrm{mix}}, \hat{Y}^{U}_{\mathrm{mix}}) \leftarrow \mathrm{AUPM}(X_{\mathrm{weak}}^{L}, Y_{\mathrm{weak}}^{L}, X_{\mathrm{strong}}^{U}, \hat{Y}^{U})$
+        \State $X_{\mathrm{mix}}, Y_{\mathrm{mix}} \leftarrow \mathrm{Concat}(X^{L}_{\mathrm{mix}}, X^{U}_{\mathrm{mix}}), \mathrm{Concat}(Y^{L}_{\mathrm{mix}}, \hat{Y}^{U}_{\mathrm{mix}})$
+        %\State \textit{/* 3. Student Forward Pass */} 
+        \State $\hat{Y}^{L}_{\mathrm{sup}}, \mathbf{F}^{L} \leftarrow f_{\theta}(X_{\mathrm{sup}}^{L})$; \quad $\hat{Y}_{\mathrm{mix}}, \mathbf{F}_{\mathrm{mix}} \leftarrow f_{\theta}(X_{\mathrm{mix}})$
+        
+        \State \textit{/* 3. Prototype and Contrastive Learning */}
+        % \If{$e > E_w$} 
+        %     \State $\{\mathbf{p}_k\} \leftarrow \mathrm{MSPR}(\mathbf{F}^{L}, \mathbf{F}^{U}, Y_{\mathrm{sup}}^{L}, \hat{Y}^{U})$; \quad $\mathcal{L}_{\mathrm{CL}} \leftarrow \mathrm{SPCL}(\mathbf{F}_{\mathrm{mix}}, \{\mathbf{p}_k\}, Y_{\mathrm{mix}})$
+        % \Else
+        %     \State $\mathcal{L}_{\mathrm{CL}} \leftarrow 0$ \Comment{Warm-up phase}
+        % \EndIf
+        \State \textbf{if} $e > E_w$: 
+        \State \qquad $\{\mathbf{p}_k\} \leftarrow \mathrm{MSPR}(\mathbf{F}^{L}, \mathbf{F}^{U}, Y_{\mathrm{sup}}^{L}, \hat{Y}^{U})$; \quad $\mathcal{L}_{\mathrm{CL}} \leftarrow \mathrm{SPCL}(\mathbf{F}_{\mathrm{mix}}, \{\mathbf{p}_k\}, Y_{\mathrm{mix}})$
+        \State \textbf{else}: $\mathcal{L}_{\mathrm{CL}} \leftarrow 0$ \Comment{Warm-up phase}
+        
+        \State \textit{/* 4. Loss Computation \& Network Optimization */}
+        \State $\mathcal{L}_{\mathrm{sup}} \leftarrow \mathrm{CE}(\hat{Y}^{L}_{\mathrm{sup}}, Y_{\mathrm{sup}}^{L}) + \mathrm{Dice}(\hat{Y}^{L}_{\mathrm{sup}}, Y_{\mathrm{sup}}^{L})$ \State $\mathcal{L}_{\mathrm{mix}} \leftarrow \mathrm{CE}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}}) + \mathrm{Dice}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}})$
+        % \State $\mathcal{L} \leftarrow \mathcal{L}_{\mathrm{sup}} + \lambda\mathcal{L}_{\mathrm{mix}} + \beta\mathcal{L}_{\mathrm{CL}}$
+        % \State $\mathcal{L}_{\mathrm{mix}} \leftarrow \mathrm{CE}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}}) + \mathrm{Dice}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}})$
+        % \State $\mathcal{L} \leftarrow \mathcal{L}_{\mathrm{sup}} + \lambda\mathcal{L}_{\mathrm{mix}} + \beta\mathcal{L}_{\mathrm{CL}}$
+        % \State $\mathcal{L}_{\mathrm{mix}} \leftarrow \mathrm{CE}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}}) + \mathrm{Dice}(\hat{Y}_{\mathrm{mix}}, Y_{\mathrm{mix}})$; $\mathcal{L} \leftarrow \mathcal{L}_{\mathrm{sup}} + \lambda\mathcal{L}_{\mathrm{mix}} + \beta\mathcal{L}_{\mathrm{CL}}$
+        \State $\mathcal{L} \leftarrow \mathcal{L}_{\mathrm{sup}} + \lambda\mathcal{L}_{\mathrm{mix}} + \beta\mathcal{L}_{\mathrm{CL}}$ 
+        \State$\theta \leftarrow \theta - \eta \nabla_{\theta}\mathcal{L}$; \quad $\theta' \leftarrow \alpha\theta' + (1-\alpha)\theta$ \Comment{Update weights}       
+        % \State $\theta \leftarrow \theta - \eta \nabla_{\theta}\mathcal{L}$; \quad $\theta' \leftarrow \alpha\theta' + (1-\alpha)\theta$ \Comment{Update weights}
+    \EndFor
+\EndFor
+
+\State \Return $f_{\theta}$
+
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experiments and results}
+\subsection{Datasets}
+To assess the efficacy and generalizability of our proposed framework, we conducted rigorous experiments using two benchmark datasets widely adopted in semi-supervised medical image segmentation: 
+%ACDC\cite{bernard2018deep} for cardiac magnetic resonance imaging (MRI) and Synapse\cite{landman2015miccai} for multi-organ segmentation in computed tomography (CT) scans.
+\paragraph{ACDC\cite{bernard2018deep}.}
+As a premier benchmark for cardiac MRI segmentation, the ACDC dataset comprises examinations from 100 patients acquired at the University Hospital of Dijon. The cohort is uniformly distributed across five distinct cardiac pathology groups alongside a control group of healthy subjects. The segmentation task focuses on three primary anatomical structures: the left ventricle (LV), the right ventricle (RV), and the myocardium (Myo). Adhering to standard protocols established in prior literature, we partitioned the dataset into 70 cases for training, 10 for validation, and 20 for testing.
+\paragraph{Synapse\cite{landman2015miccai}.}
+Originally introduced during the MICCAI 2015 challenge, the Synapse dataset presents a highly challenging abdominal multi-organ segmentation problem characterized by low contrast and significant morphological variability among organs. This collection comprises 30 contrast-enhanced CT scans, resulting in approximately 3,779 axial slices. The objective involves the simultaneous segmentation of eight abdominal organs: the aorta, gallbladder, spleen, left kidney, right kidney, liver, pancreas, and stomach. For experimental evaluation, we randomly divided the scans using a ratio of 60\% for training and 40\% for testing.
+
+\subsection{Implementation Details}
+The overall training procedure of PUMix is summarized in Algorithm \ref{alg:overall}. 
+% The comprehensive framework is implemented using the PyTorch 2.6.0 library and trained on an NVIDIA Tesla T4 GPU. We employed the standard U-Net\cite{ronneberger2015u} as the backbone architecture, configured with a 5-stage encoder and channel numbers of $[32, 64, 128, 256, 512]$. During the training process, the batch size is established at 8, comprising 4 labeled and 4 unlabeled images per batch. We utilized the Adam optimizer with an initial learning rate of 0.01, which was halved if the Dice coefficient on the validation set failed to improve after 20 consecutive epochs. The entire training phase was executed for 300 epochs. In the preprocessing phase, medical images are converted into 2D slices and resized to a dimension of $256 \times 256$, with pixel values normalized to have a zero mean and unit standard deviation. Regarding data augmentation, standard operations included random rotations and flipping, while weak augmentation involves resizing and normalization to preserve the original structural integrity. Conversely, strong augmentation strategies introduced more intense perturbations, such as ColorJitter, RandomBrightnessContrast, and GaussianBlur.
+PUMix was implemented in PyTorch 2.6.0 and trained on an NVIDIA Tesla T4 GPU. We employed the standard U-Net\cite{ronneberger2015u} as the backbone architecture, configured with a 5-stage encoder and channel numbers of $[32, 64, 128, 256, 512]$. During the training process, the batch size is established at 8, comprising 4 labeled and 4 unlabeled images per batch. We utilized the Adam optimizer with an initial learning rate of 0.01, which was halved if the Dice coefficient on the validation set failed to improve after 20 consecutive epochs. The entire training phase was executed for 200 epochs. In the preprocessing phase, medical images are converted into 2D slices and resized to a dimension of $256 \times 256$, with pixel values normalized to have a zero mean and unit standard deviation. \textcolor{blue}{Regarding data augmentation, standard geometric transformations, including random horizontal and vertical flipping (each with a probability of 0.5) and rotation (±20°, probability 0.5), were shared between weak and strong views. Weak augmentation comprised resizing and intensity normalization (mean = 0, standard deviation = 1, maximum pixel value = 1). Strong augmentation additionally employed ColorJitter (brightness = 0.3, contrast = 0.3, saturation = 0.3, hue = 0.1, probability = 0.8), RandomBrightnessContrast (probability = 0.5), and GaussianBlur (probability = 0.5). This shared geometry ensured spatial alignment between the teacher-derived uncertainty map and the strongly augmented view, enabling direct application of the patch-wise mixing mask.}
+
+%Regarding data augmentation, standard operations included random rotations and flipping, while weak augmentation involves resizing and normalization to preserve the original structural integrity. Conversely, strong augmentation strategies introduced more intense perturbations, such as ColorJitter, RandomBrightnessContrast, and GaussianBlur.
+
+In our experiments, the consistency weight $\lambda$ was dynamically adjusted per epoch using a Gaussian ramp-up strategy, defined as $\lambda(t)=\lambda_{\max}\exp\!\left(-5\left(1-\tfrac{t}{T}\right)^2\right)$, where $\lambda_{\max}=0.2$, $t$ denotes the current epoch, and $T=20$ represents the ramp-up duration. The coefficient $\beta$ was initialized to $0$ during the first $20$ epochs (warm-up phase) and subsequently activated at a fixed value of $0.02$. For the AUPM module, the patch size was set to $K = 16$ (corresponding to $16 \times 16$ grids on $256 \times 256$ inputs), the mixing ratio $k$ was randomly sampled from $[20\%, 30\%]$, and the confidence threshold for MSPR and SPCL was fixed at $\tau = 0.9$. Segmentation performance was evaluated using Dice Score (\%), Jaccard Score (\%), 95\% Hausdorff Distance (95HD), and Average Surface Distance (ASD). \textcolor{blue}{Statistical analysis was conducted using two-sided paired $t$-tests to assess differences in foreground-averaged Dice scores. For ACDC, the ED and ES scores were averaged for each patient, yielding 20 paired observations. For Synapse, each of the 12 test scans was treated as an individual observation. Statistical significance was defined as $p<0.05$. The magnitude of paired differences was quantified using Cohen's $d_z$, calculated as the mean difference divided by the sample standard deviation of the differences. The uncertainty of the mean Dice differences was estimated using 95\% confidence intervals derived from percentile bootstrap resampling with 10,000 iterations and a fixed random seed of 42.} For fair comparison, all baselines were reproduced using official codes under identical hardware, preprocessing, and backbone settings.
+%cô để 95%HD sau vì theo thứ tự em đặt các metric trong Table. 
+
+\subsection{Comparison with state-of-the-art methods}
+\subsubsection{{Overall Performance}}
+To objectively assess the efficacy and robustness of our proposed framework, we conduct a comprehensive quantitative evaluation against a diverse suite of state-of-the-art semi-supervised medical image segmentation (SSMIS) methodologies. Specifically, our comparative analysis encompasses uncertainty-aware teacher-student models such as UA-MT \cite{yu2019uncertainty}, consistency regularization techniques including DTC \cite{luo2021semi} and CPS \cite{chen2021semi}, shape-aware frameworks like SASSNet \cite{li2020shape} and URPC \cite{luo2021efficient}, and mutual learning paradigms represented by MC-Net \cite{wu2022mutual} and SS-Net \cite{wu2022exploring}. Furthermore, we include BCP \cite{bai2023bidirectional}, a prominent recent approach utilizing bidirectional copy-paste augmentation. We compile the quantitative outcomes for the ACDC and Synapse datasets in Table \ref{tab:acdc_compare} and Table \ref{tab:synapse_compare}, respectively, with the superior performance metrics highlighted in bold. Adhering to standard protocols within the SSL community, we perform these experiments under low-label regimes to rigorously evaluate the capacity of the model to leverage unlabeled data in realistic scenarios. 
+
+\begin{table}[pos=!ht]
+\footnotesize
+\centering
+\caption{
+{Quantitative comparison results on the ACDC dataset. Statistical analyses are conducted between PUMix and SSL methods. U-Net is fully supervised and excluded from statistical comparisons.}}
+\label{tab:acdc_compare}
+
+% Giảm khoảng cách giữa các cột để bảng không quá rộng
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{threeparttable}
+\begin{tabular}{l|cc|cccc|ccc}
+\toprule
+\multirow{2}{*}{Method}
+& \multicolumn{2}{c|}{Scans used}
+& \multicolumn{4}{c|}{{Segmentation performance}}
+& \multicolumn{3}{c}{{Statistical analysis}} \\ [-1pt]
+
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-7}
+\cmidrule(lr){8-10}
+
+& Labeled
+& Unlabeled
+& Dice$\uparrow$
+& Jaccard$\uparrow$
+& ASD$\downarrow$
+& 95HD$\downarrow$
+& {95\% CI}
+& {$p$-value}
+& {$d_z$} \\ [-1pt]
+
+\midrule
+
+% =========================================================
+% FULLY SUPERVISED / BASELINE U-NET
+% =========================================================
+% \multirow{3}{*}{U-Net}
+% & 3 (5\%)    & 67 & 49.74 & 33.35 & 3.89 & 18.59 &    &   &  \\
+% & 7 (10\%)   & 63 & 79.60 & 66.55 & 2.04 & 4.30  &  & &  \\
+% & 70 (100\%) & 0  & 92.11 & 85.50 & 0.31 & 1.00  &  &  &  \\
+
+% \midrule
+
+% =========================================================
+% 5% LABELED PARTITION
+% Statistics: PUMix vs. each corresponding method
+% =========================================================
+
+UA-MT\cite{yu2019uncertainty}
+& \multirow{9}{*}{3 (5\%)}
+& \multirow{9}{*}{67 (95\%)}
+& 70.61 & 54.77 & 5.02 & 13.47
+& {[0.16, 0.37]} & {0.0003} & {0.99} \\
+
+SASSnet\cite{li2020shape}
+& & &
+69.19 & 53.19 & 2.36 & 10.15
+& {[0.17, 0.38]} & {0.0001} & {1.08} \\
+
+DTC\cite{luo2021semi}
+& & &
+72.91 & 57.51 & 3.05 & 11.86
+& {[0.13, 0.37]} & {0.0011} & {0.86} \\
+
+URPC\cite{luo2021efficient}
+& & &
+69.54 & 53.91 & 6.87 & 23.27
+& {[0.16, 0.37]} & {0.0002} & {1.02} \\
+
+MC-net\cite{wu2022mutual}
+& & &
+71.08 & 55.41 & 3.26 & 17.99
+& {[0.13, 0.37]} & {0.0013} & {0.84} \\
+
+SS-net\cite{wu2022exploring}
+& & &
+72.57 & 57.23 & 8.03 & 39.03
+& {[0.13, 0.35]} & {0.0010} & {0.86} \\
+
+CPS\cite{chen2021semi}
+& & &
+83.41 & 72.14 & 1.05 & 4.45
+& {[0.04, 0.12]} & {0.0036} & {0.74} \\
+
+BCP\cite{bai2023bidirectional}
+& & &
+84.19 & 72.91 & 1.34 & 2.94
+& {[0.01, 0.10]} & {0.0388} & {0.51} \\
+
+\textbf{PUMix (Ours)}
+& & &
+\textbf{89.26}
+& \textbf{80.76}
+& \textbf{0.93}
+& \textbf{1.55}
+&  & &  \\
+
+\midrule
+
+% =========================================================
+% 10% LABELED PARTITION
+% Statistics: PUMix vs. each corresponding method
+% =========================================================
+
+UA-MT\cite{yu2019uncertainty}
+& \multirow{9}{*}{7 (10\%)}
+& \multirow{9}{*}{63 (90\%)}
+& 86.54 & 76.50 & 1.16 & 2.21
+& {[0.03, 0.09]} & {0.0069} & {0.67} \\
+
+SASSnet\cite{li2020shape}
+& & &
+84.99 & 74.11 & 1.67 & 5.43
+& {[0.04, 0.10]} & {0.0002} & {1.03} \\
+
+DTC\cite{luo2021semi}
+& & &
+87.47 & 77.93 & 1.44 & 1.88
+& {[0.02, 0.06]} & {0.0004} & {0.95} \\
+
+URPC\cite{luo2021efficient}
+& & &
+86.83 & 76.89 & 3.02 & 6.77
+& {[0.03, 0.06]} & {$9.7\times10^{-5}$} & {1.09} \\
+
+MC-net\cite{wu2022mutual}
+& & &
+85.72 & 75.22 & 2.09 & 6.35
+& {[0.03, 0.08]} & {0.0002} & {1.03} \\
+
+SS-net\cite{wu2022exploring}
+& & &
+86.21 & 75.95 & 2.25 & 5.81
+& {[0.03, 0.07]} & {0.0003} & {0.97} \\
+
+CPS\cite{chen2021semi}
+& & &
+87.94 & 78.70 & 0.62 & 1.61
+& {[0.03, 0.05]} & {1.1$\times10^{-5}$} & {1.31} \\
+
+BCP\cite{bai2023bidirectional}
+& & &
+89.21 & 80.67 & 0.51 & 1.52
+& {[0.01, 0.02]} & {0.0011} & {0.85} \\
+
+\textbf{PUMix (Ours)}
+& & &
+\textbf{91.08}
+& \textbf{83.75}
+& \textbf{0.40}
+& \textbf{1.00}
+&   &    & \\
+% \midrule
+\midrule
+\multirow{3}{*}{U-Net}
+& 3 (5\%)    & {0} & 49.74 & 33.35 & 3.89 & 18.59 &    &   &  \\
+& 7 (10\%)   & {0} & 79.60 & 66.55 & 2.04 & 4.30  &  & &  \\
+& 70 (100\%) & 0 & 92.11 & 85.50 & 0.31 & 1.00  &  &  &  \\
+
+% \multirow{3}{*}{U-Net}
+% & 3 (5\%)    & 67 & 49.74 & 33.35 & 3.89 & 18.59 &    &   &  \\
+% & 7 (10\%)   & 63 & 79.60 & 66.55 & 2.04 & 4.30  &  & &  \\
+% & 70 (100\%) & 0  & 92.11 & 85.50 & 0.31 & 1.00  &  &  &  \\
+
+
+
+
+
+
+\bottomrule
+\end{tabular}
+
+% \begin{tablenotes}[flushleft]
+% \scriptsize
+% \end{tablenotes}
+\end{threeparttable}
+\end{table}
+Table~\ref{tab:acdc_compare} compares PUMix {with SOTA} semi-supervised methods on the ACDC dataset under 5\% and 10\% labeled partitions. Overall, PUMix demonstrates superior efficacy across all metrics. At 10\% labels, it achieves peak performance (91.08\% Dice, 1.00 95HD). More notably, in the stringent 5\% scenario where competing methods suffer severe degradation, PUMix preserves a distinct competitive edge (89.26\% Dice), markedly reducing boundary errors (ASD, 95HD) relative to the second-best model. Furthermore, while the baseline U-Net trained exclusively on 5\% labeled data exhibits severe overfitting (49.74\% Dice), PUMix with 5\% labels outperforms U-Net trained with 10\% data. This validates its capacity to effectively leverage sparse supervisory signals and mitigate reliance on large-scale annotations.
+% {The statistical analysis further confirms the reliability of these improvements.  $p$-values are computed using paired $t$-tests between PUMix and each competing method on the same test volumes. Under both 5\% and 10\% labeled settings, PUMix yields positive 95\% confidence intervals (CI) and statistically significant gains over all competing methods ($p<0.05$), with Cohen's $d_z$ indicating non-trivial to large effect sizes. Even against the strongest competitor, BCP, the improvements remain significant at 5\% labels (95\% CI [0.02, 0.09], $p=0.0027$, $d_z=0.51$) and 10\% labels (95\% CI [0.01, 0.02], $p=0.0063$, $d_z=0.46$). These results indicate that the PUMix's gains are consistently observed across test volumes rather than being driven by a limited number of favorable cases.}
+{The statistical analysis further confirms the reliability of these improvements. Under both 5\% and 10\% labeled settings, PUMix yields positive 95\% confidence intervals (CI) and statistically significant gains over all competing methods ($p<0.05$). Against BCP, the improvements remain significant at 5\% labels (95\% CI [0.02, 0.09], $p=0.0027$, $d_z=0.51$) and 10\% labels (95\% CI [0.01, 0.02], $p=0.0063$, $d_z=0.46$).}
+% \begin{figure}[pos=!h]
+% % \vspace{-1cm}
+% \centering
+% \includegraphics[width=1\linewidth]{violinPUMix.pdf}
+% \caption{{Violin plots of patient-level Dice scores on ACDC and Synapse under the 10\% labeled setting. Black lines indicate the median, red diamonds denote the mean, and overlaid points represent test cases.
+% }}
+% \label{fig:violin}
+% \end{figure}
+% \caption{
+% % {Quantitative comparison on the Synapse dataset.
+% % Statistical measures, including 95\% CI, $p_{\mathrm{value}}$, and paired Cohen's $d_z$, are reported for Dice only, using paired comparisons between PUMix and each competing method on the same test volumes. }%(Câu 3.4)
+% % }
+% {Quantitative comparison results on the Synapse dataset. Statistical analyses are conducted between PUMix and the corresponding semi-supervised competing methods.}}
+
+\begin{table}[pos=!ht]
+\footnotesize
+\centering
+\caption{
+{Quantitative comparison results on the Synapse dataset. Statistical analyses are conducted between PUMix and SSL methods. U-Net is fully supervised and excluded from statistical comparisons.}}
+\label{tab:synapse_compare}
+
+% Giảm khoảng cách giữa các cột để bảng không quá rộng
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.1}
+
+\begin{threeparttable}
+
+\begin{tabular}{l|cc|cccc|ccc}
+\toprule
+
+\multirow{2}{*}{Method}
+& \multicolumn{2}{c|}{Scans used}
+& \multicolumn{4}{c|}{{Segmentation performance}}
+& \multicolumn{3}{c}{{Statistical analysis}} \\ [-1pt]
+
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-7}
+\cmidrule(lr){8-10}
+
+& Labeled
+& Unlabeled
+& Dice$\uparrow$
+& Jaccard$\uparrow$
+& ASD$\downarrow$
+& 95HD$\downarrow$
+& {95\% CI}
+& {$p$-value}
+& {$d_z$} \\ [-1pt]
+
+\midrule
+
+UA-MT\cite{yu2019uncertainty}
+& \multirow{9}{*}{2 (10\%)}
+& \multirow{9}{*}{16 (90\%)}
+& 50.06 & 36.47 & 20.27 & 76.99
+& {[0.07, 0.18]} & {0.0009} & {1.30} \\
+
+SASSnet\cite{li2020shape}
+& & &
+48.16 & 34.31 & 28.52 & 75.12
+& {[0.12, 0.22]} & {7.1$\times10^{-5}$} & {1.78} \\
+
+DTC\cite{luo2021semi}
+& & &
+47.42 & 34.30 & 24.35 & 69.40
+& {[0.09, 0.21]} & {0.0009} & {1.30} \\
+
+URPC\cite{luo2021efficient}
+& & &
+48.74 & 34.95 & 25.71 & 73.64
+& {[0.12, 0.25]} & {0.0002} & {1.53} \\
+
+MC-net\cite{wu2022mutual}
+& & &
+49.06 & 35.59 & 16.39 & 78.72
+& {[0.14, 0.26]} & {4.9$\times10^{-5}$} & {1.85} \\
+
+SS-net\cite{wu2022exploring}
+& & &
+48.07 & 34.18 & 32.98 & 85.36
+& {[0.06, 0.19]} & {0.0039} & {1.05} \\
+
+CPS\cite{chen2021semi}
+& & &
+52.19 & 39.62 & 16.58 & 57.70
+& {[0.08, 0.18]} & {0.0005} & {1.37} \\
+
+BCP\cite{bai2023bidirectional}
+& & &
+50.54 & 36.27 & 24.06 & 66.13
+& {[0.09, 0.19]} & {0.0010} & {1.28} \\
+
+\textbf{PUMix (Ours)}
+& & &
+\textbf{57.54}
+& \textbf{44.97}
+& \textbf{13.84}
+& \textbf{42.19}
+&  &  &  \\
+
+\midrule
+
+% =========================================================
+% 50% LABELED PARTITION
+% Statistics: PUMix vs. each corresponding method
+% =========================================================
+
+UA-MT\cite{yu2019uncertainty}
+& \multirow{9}{*}{9 (50\%)}
+& \multirow{9}{*}{9 (50\%)}
+& 74.60 & 61.51 & 11.76 & 48.95
+& {[0.00, 0.10]} & {0.0800} & {0.55} \\
+
+SASSnet\cite{li2020shape}
+& & &
+74.14 & 60.98 & 9.41 & 43.75
+& {[0.03, 0.07]} & {0.0006} & {1.37} \\
+
+DTC\cite{luo2021semi}
+& & &
+67.70 & 53.69 & 15.65 & 57.89
+& {[0.09, 0.16]} & {7.8$\times10^{-5}$} & {1.76} \\
+
+URPC\cite{luo2021efficient}
+& & &
+71.57 & 58.62 & 13.81 & 53.47
+& {[0.07, 0.11]} & {9.3$\times10^{-6}$} & {2.22} \\
+
+MC-net\cite{wu2022mutual}
+& & &
+71.53 & 58.41 & 8.62 & 47.48
+& {[0.08, 0.12]} & {1.8$\times10^{-6}$} & {0.62} \\
+
+SS-net\cite{wu2022exploring}
+& & &
+70.68 & 57.51 & 12.03 & 44.24
+& {[0.07, 0.11]} & {2.2$\times10^{-5}$} & {2.02} \\
+
+CPS\cite{chen2021semi}
+& & &
+76.29 & 63.50 & 9.54 & 39.86
+& {[0.01, 0.07]} & {0.0374} & {0.68} \\
+
+BCP\cite{bai2023bidirectional}
+& & &
+76.48 & 63.83 & 12.67 & 46.44
+& {[0.03, 0.07]} & {0.0013} & {1.23} \\
+
+\textbf{PUMix (Ours)}
+& & &
+\textbf{80.92}
+& \textbf{69.18}
+& \textbf{8.19}
+& \textbf{37.87}
+&    &    &    \\
+
+\midrule
+\multirow{3}{*}{U-Net}
+& 2 (10\%)  & {0} & 33.20 & 22.83 & 32.32 & 72.63 &  &  &  \\
+& 9 (50\%)  &{0}  & 72.91 & 59.55 & 13.43 & 50.60 &  &  &  \\
+& 18 (100\%) & 0 & 79.86 & 67.51 & 10.24 & 40.77 &  & & \\
+
+% & 2 (10\%)  & 16 & 33.20 & 22.83 & 32.32 & 72.63 &  &  &  \\
+% & 9 (50\%)  & 9  & 72.91 & 59.55 & 13.43 & 50.60 &  &  &  \\
+% & 18 (100\%) & 0 & 79.86 & 67.51 & 10.24 & 40.77 &  & & \\
+
+\bottomrule
+\end{tabular}
+
+% \begin{tablenotes}[flushleft]
+% \scriptsize
+
+% \end{tablenotes}
+
+\end{threeparttable}
+\end{table}
+% \begin{figure}[pos=!h]
+% % \vspace{-1cm}
+% \centering
+% \includegraphics[width=1.0\linewidth]{violinPUMix.pdf}
+% \caption{{Violin plots of patient-level Dice scores on ACDC and Synapse under the 10\% labeled setting. Black lines indicate the median, red diamonds denote the mean, and overlaid points represent test cases.
+% }}
+% \label{fig:violin}
+% \end{figure}
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=1\linewidth]{violin_visualize_revised.pdf}
+\caption{{Violin plots of patient-level Dice scores on ACDC and Synapse under the 10\% labeled setting. Black lines indicate the median, red diamonds denote the mean, and overlaid points represent test cases.
+}}
+\label{fig:violin}
+\end{figure}
+On the Synapse dataset (Table~\ref{tab:synapse_compare}), we evaluate PUMix under 10\% and 50\% labeled regimes. This task {is challenging} due to multi-organ complexity, scale variations, and low anatomical contrast. In the 10\% setting, PUMix achieves 57.54\% Dice and 42.19 95HD, yielding a 5\% to 7\% Dice improvement over CPS and BCP. At 50\% labels, PUMix {obtains} 80.92\% Dice, outperforming the second-best approach by roughly 4.4\% and, remarkably, surpassing the fully supervised U-Net trained on 100\% data (79.86\% Dice). {At 10\% labels, all comparisons are statistically significant ($p<0.05$), with positive confidence intervals and large effect sizes. At 50\% labels, gains over UA-MT ($p=0.0800$) and CPS ($p=0.0749$) are not statistically significant, although PUMix achieves higher Dice scores.}
+% \begin{figure}[pos=!h]
+% % \vspace{-1cm}
+% \centering
+% \includegraphics[width=1.0\linewidth]{violinPUMix.pdf}
+% \caption{{Violin plots of patient-level Dice scores on ACDC and Synapse under the 10\% labeled setting. Black lines indicate the median, red diamonds denote the mean, and overlaid points represent test cases.
+% }}
+% \label{fig:violin}
+% \end{figure}
+% These consistent gains in region (DSC) and boundary (95HD) fidelity reflect robust adaptability to complex multi-organ imagery with severe class imbalance.
+% {The statistical results show that the advantage of PUMix is particularly pronounced under limited supervision. At 10\% labels, all comparisons are statistically significant ($p<0.05$), with positive confidence intervals and large effect sizes, confirming robust improvements across test volumes. At 50\% labels, the performance gaps become smaller as competing methods also benefit from increased supervision; accordingly, the gains over UA-MT ($p=0.0800$) and CPS ($p=0.0749$) do not reach statistical significance, although PUMix still achieves higher Dice scores. Overall, these results suggest that PUMix provides the greatest benefit in the low-label regime, where competing methods degrade more markedly.}
+% {ImageRevised/violinPUMix.pdf}
+% \begin{figure}[pos=!h]
+% % \vspace{-1cm}
+% \centering
+% \includegraphics[width=1.0\linewidth]{violinPUMix.pdf}
+% \caption{{Violin plots of patient-level Dice scores on ACDC and Synapse under the 10\% labeled setting. Black lines indicate the median, red diamonds denote the mean, and overlaid points represent test cases.
+% }}
+% \label{fig:violin}
+% \end{figure}
+% {Figure \ref{fig:violin} further compares the patient-level Dice distributions under the 10\% labeled setting. On ACDC, PUMix achieves the highest mean and median scores, with most cases concentrated in the high-performance region and only a short lower tail, whereas UA-MT and MC-Net show several markedly degraded cases. On the more challenging Synapse dataset, all methods exhibit broader distributions and lower overall scores; nevertheless, PUMix remains clearly shifted toward higher Dice values, with the highest central tendency and a strong lower bound. These distributions complement the preceding statistical analysis, indicating that the gains of PUMix are consistently observed across test cases rather than being driven by a few favorable samples.}
+
+ {Figure \ref{fig:violin} compares patient-level Dice distributions under the 10\% labeled setting. On ACDC, PUMix shows the highest and most concentrated Dice distribution, while on Synapse, its distribution remains shifted toward higher values despite the greater difficulty. These results are consistent with the preceding statistical analysis.}
+\subsubsection{{Class-wise Performance}}
+{To further assess the class-wise robustness of PUMix, we analyze its segmentation performance across individual anatomical structures, with the Dice scores under the 10\% labeled setting reported in Table~\ref{tab:classwise_compare}. On ACDC, PUMix achieves the highest scores across all three cardiac structures. On Synapse, PUMix attains the best performance in six of eight organs with the highest mean Dice of 57.54\%. Although UA-MT and CPS outperform PUMix on the aorta and gallbladder, respectively, PUMix achieves the highest Dice for the pancreas (Pancr.), a small organ with ambiguous boundaries.}
+% {Table~\ref{tab:classwise_compare} reports class-wise Dice scores under the 10\% labeled setting. On ACDC, PUMix achieves the highest scores across all three cardiac structures. On Synapse, PUMix attains the best performance in six of eight organs, including the pancreas, both kidneys, liver, spleen, and stomach, with the highest mean Dice of 57.54\%. Although UA-MT and CPS outperform PUMix on the aorta and gallbladder, respectively, PUMix achieves the highest Dice for the pancreas (18.50\%), a small organ with ambiguous boundaries.}
+\begin{table}[pos=!ht]
+\color{black}
+\footnotesize
+%\scriptsize
+\centering
+%\footnotesize
+\caption{
+{Class-wise Dice (\%) comparison with representative state-of-the-art methods on the ACDC and Synapse datasets using 10\% labeled data.
+}} % (Câu 3.7)
+\label{tab:classwise_compare}
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{0.95}
+
+\begin{threeparttable}
+
+\begin{tabular*}{\textwidth}
+{@{\extracolsep{\fill}}l|cccc|ccccccccc@{}}
+
+\toprule
+
+\multirow{2}{*}{Method}
+& \multicolumn{4}{c}{ACDC}
+& \multicolumn{9}{|c}{Synapse} \\ [-1pt]
+
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-14}
+
+& RV
+& Myo
+& LV
+& Mean
+& Aorta
+& Gallbl.
+& Kid-L
+& Kid-R
+& Liver
+& Pancr.
+& Spleen
+& Stomach
+& Mean \\ [-1pt]
+
+\midrule
+
+UA-MT\cite{yu2019uncertainty}
+& 84.37
+& 82.99
+& 92.24
+& 86.54
+& \textbf{79.44}
+& 22.76
+& 53.39
+& 69.64
+& 82.72
+& 14.78
+& 58.08
+& 19.67
+& 50.06 \\
+
+CPS\cite{chen2021semi}
+& 85.52
+& 84.79
+& 93.49
+& 87.94
+& 77.46
+& \textbf{43.38}
+& 57.49
+& 64.19
+& 86.40
+& 6.32
+& 64.83
+& 17.45
+& 52.19 \\
+
+BCP\cite{bai2023bidirectional}
+& 88.31
+& 85.95
+& 93.76
+& 89.21
+& 68.86
+& 38.20
+& 62.21
+& 64.11
+& 79.60
+& 15.68
+& 47.08
+& 28.58
+& 50.54 \\
+
+\textbf{PUMix}
+& \textbf{90.88}
+& \textbf{87.66}
+& \textbf{94.70}
+& \textbf{91.08}
+& 78.35
+& 36.86
+& \textbf{62.57}
+& \textbf{74.18}
+& \textbf{90.57}
+& \textbf{18.50}
+& \textbf{65.97}
+& \textbf{33.32}
+& \textbf{57.54} \\
+
+\bottomrule
+
+\end{tabular*}
+
+\end{threeparttable}
+\end{table}
+% {Table~\ref{tab:classwise_compare} further demonstrates the class-wise effectiveness of PUMix under the 10\% labeled setting. On ACDC, PUMix consistently achieves the highest Dice scores across all three cardiac structures. On the more challenging Synapse dataset, PUMix attains the best performance in six of eight organs, including the pancreas, both kidneys, liver, spleen, and stomach, leading to the highest mean Dice of 57.54\%. Although UA-MT and CPS remain superior on the aorta and gallbladder, respectively, PUMix achieves the highest Dice for the pancreas (18.50\%), a small organ with ambiguous boundaries. Overall, these results indicate that PUMix provides more balanced improvements across heterogeneous anatomical structures,  including several small or difficult organs.}
+% {Table~\ref{tab:classwise_compare} reports class-wise Dice scores under the 10\% labeled setting. On ACDC, PUMix achieves the highest scores across all three cardiac structures. On Synapse, PUMix attains the best performance in six of eight organs, including the pancreas, both kidneys, liver, spleen, and stomach, with the highest mean Dice of 57.54\%. Although UA-MT and CPS outperform PUMix on the aorta and gallbladder, respectively, PUMix achieves the highest Dice for the pancreas (18.50\%), a small organ with ambiguous boundaries.}
+% \subsubsection{{Computational Complexity}}
+% {To assess the practical efficiency of PUMix, we compare its computational cost with representative SOTA methods in Table \ref{tab:complexity_compare_v1}. PUMix requires higher training computation than UA-MT and BCP primarily due to the additional forward pass for labeled data introduced by AUPM and the modest computational overhead associated with temporal prototype updates and structure-aware contrastive learning. Nevertheless, its training complexity remains lower than CPS in terms of FLOPs, execution time, and GPU memory. Importantly, this overhead is largely confined to the training stage. At inference, all compared methods use the same deployed segmentation model size of 7.24 M parameters and require 11.79 GFLOPs per image, while exhibiting nearly identical latency and GPU memory consumption. These results indicate that PUMix improves representation learning with a moderate training overhead while preserving efficient inference.}
+\subsubsection{{Computational Complexity}}
+
+\textcolor{blue}{To assess the practical efficiency of PUMix, Table~\ref{tab:complexity_compare_v1} compares its computational cost with representative state-of-the-art semi-supervised segmentation methods. During training, PUMix introduces only 114,688 additional weights through the bias-free $1 \times 1$ projection layer in SPCL, resulting in a marginal increase in model parameters. AUPM is parameter-free, while MSPR maintains class-wise prototypes as non-optimized buffers updated through exponential moving averages. Compared with BCP, DTC, and URPC, PUMix incurs higher training costs primarily due to the additional forward processing of labeled samples, uncertainty-guided patch mixing, multi-scale feature aggregation, and prototype-based contrastive comparisons. These operations increase computational demands and intermediate memory consumption, yielding 990.33~GFLOPs per training iteration. Nevertheless, PUMix requires fewer training FLOPs and less execution time than UA-MT, CPS, and SS-Net, while its peak GPU memory usage remains below that of CPS. Crucially, the auxiliary components are employed exclusively during training. At inference, PUMix deploys a single segmentation backbone, retaining 7.24~M parameters and requiring 11.79~GFLOPs per image. Its inference latency of $7.21 \pm 0.08$~ms and peak GPU memory usage of 0.29~GB are comparable to those of competing methods. These results highlight the training efficiency--accuracy trade-off of PUMix while preserving efficient inference.}
+
+
+%{To assess the practical efficiency of PUMix, we compare its computational cost with SOTA methods in Table \ref{tab:complexity_compare_v1}. Compared with BCP, DTC, and URPC, PUMix incurs higher training overhead, primarily due to the independent forward pass for labeled data in AUPM and the modest computational costs of temporal prototype updates and structure-aware contrastive learning. Nevertheless, its training FLOPs and execution time remain lower than UA-MT, CPS, and SS-Net, while its peak GPU memory remains below CPS. At inference, PUMix retains a compact model size of 7.24 M parameters and 11.79 GFLOPs per image, with latency and GPU memory comparable to most competing methods. These results indicate that PUMix improves representation learning with a moderate training overhead while preserving efficient inference.}
+
+
+
+\begin{table}[pos=!ht]
+\color{black}
+\footnotesize
+\centering
+\caption{
+{Computational complexity comparison with SOTA methods.
+Training metrics are measured per iteration and inference metrics per image under identical settings.} } % Câu 3.3
+\label{tab:complexity_compare_v1}
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.4}
+
+\begin{tabular}{l|c|ccc|ccc}
+\toprule
+
+\multirow{2}{*}{Method}
+& \multirow{2}{*}{Params (M)}
+%&\multirow{2}{*}{\shortstack[c]{Params\\[-1pt](M)}}
+& \multicolumn{3}{c|}{Training}
+& \multicolumn{3}{c}{Inference} \\ [-1pt]
+
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+
+& & FLOPs (G) & Time (ms) & GPU (GB)
+& FLOPs (G) & Time (ms) & GPU (GB) \\ [-1pt]
+
+\midrule
+
+UA-MT\cite{yu2019uncertainty}
+& 7.24
+& 1314.19
+& 438.75 $\pm$ 8.07
+& 3.28
+& 11.79
+& 7.69 $\pm$ 0.08
+& 0.29 \\
+
+SASSnet\cite{li2020shape}
+& 7.26
+& 763.99
+& 368.60 $\pm$ 12.23
+& 2.27
+& 12.11
+& 7.87 $\pm$ 0.07
+& 0.25 \\
+
+DTC\cite{luo2021semi}
+& 7.24
+& 562.81
+& 240.42 $\pm$ 6.03
+& 2.21
+& 11.79
+& 7.58 $\pm$ 0.07
+& 0.25 \\
+
+URPC\cite{luo2021efficient}
+& 7.24
+& 563.06
+& 210.58 $\pm$ 2.60
+& 2.30
+& 11.79
+& 7.63 $\pm$ 0.07
+& 0.28 \\
+
+MC-net\cite{wu2022mutual}
+& 9.77
+& 920.67
+& 316.72 $\pm$ 1.94
+& 3.28
+& 19.28
+& 12.37 $\pm$ 0.12
+& 0.32 \\
+
+SS-net\cite{wu2022exploring}
+& 7.24
+& 1223.43
+& 424.90 $\pm$ 2.12
+& 3.29
+& 11.79
+& 7.61 $\pm$ 0.07
+& 0.32 \\
+
+CPS\cite{chen2021semi}
+& 7.24
+& 1125.42
+& 391.11 $\pm$ 3.50
+& 4.06
+& 11.79
+& 7.74 $\pm$ 0.09
+& 0.28 \\
+
+BCP\cite{bai2023bidirectional}
+& 7.24
+& 656.64
+& 250.74 $\pm$ 2.74
+& 2.38
+& 11.79
+& 7.54 $\pm$ 0.07
+& 0.29 \\
+
+\textbf{PUMix}
+& 7.24
+& 990.33
+& 353.99 $\pm$ 5.83
+& 3.68
+& 11.79
+& 7.21 $\pm$ 0.08
+& 0.29 \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+\subsection{Qualitative Visualization}
+Figure \ref{fig:compare_acdc} depicts a qualitative comparison on the ACDC dataset, a domain characterized by cardiac structures, specifically the left ventricle, right ventricle, and myocardium, that exhibit substantial inter-slice morphological variability and closely adjacent boundaries. Observations reveal that several competing methodologies suffer from under-segmentation or morphological distortion, particularly within the interface regions connecting heart chambers. This frequently results in boundary instability or erroneous encroachment. Conversely, our approach generates segmentation masks that align more precisely with anatomical morphology. It preserves boundary continuity and ensures distinct separation between cardiac substructures, even when processing slices with complex geometries.
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=1.0\linewidth]{ACDC_compare_revise_visualize.pdf}
+\caption{Qualitative comparison of segmentation results on the ACDC dataset. The first two rows show results obtained with 10\% labeled data, the last two rows show results obtained with 5\% labeled data.
+}
+\label{fig:compare_acdc}
+\end{figure}
+
+Regarding the Synapse dataset, the visual results presented in Fig. \ref{fig:compare_synapse} highlight an elevated level of complexity driven by substantial variability in size, geometry, and contrast across abdominal organs. Visual inspection reveals that voluminous organs, notably the liver and spleen, are consistently segmented with reliable accuracy across the majority of competing frameworks. Conversely, when addressing diminutive and low-contrast structures, specifically the pancreas, gallbladder, and aorta, numerous competing methods exhibit prevalent segmentation artifacts. These include fragmentation, discontinuity, and ambiguity with adjacent tissues. In contrast, our approach yields coherent segmentation masks that adhere strictly to anatomical morphology. This demonstrates robust adaptability to the intra-class variance and severe class imbalance characteristic of multi-organ datasets. These observations corroborate the quantitative findings and underscore that PUMix not only elevates overall segmentation precision but also significantly enhances performance in challenging scenarios, a capability of critical importance for clinical deployment.
+
+
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=1.0\linewidth]{Synapse_compare_revise_visualize.pdf}
+\caption{Qualitative comparison of segmentation results on the Synapse dataset. The first two rows show results obtained with 10\% labeled data, the last two rows show results obtained with 50\% labeled data.}
+\label{fig:compare_synapse}
+\end{figure}
+
+
+The t-SNE visualization~\cite{maaten2008visualizing} presented in Fig.~\ref{fig:tsne} offers a complementary perspective within the feature representation space, elucidating the distinct behaviors of the baseline architecture versus our proposed framework. Regarding the Mean Teacher baseline, the feature manifold exhibits substantial intra-class dispersion and significant overlap among semantic categories. This phenomenon is particularly pronounced on the multi-organ Synapse dataset, where diminutive and low-contrast structures prove difficult to disentangle. Conversely, our framework generates feature clusters characterized by superior intra-class compactness and more distinct inter-class margins across both the ACDC and Synapse domains. This evolution reflects a more coherent semantic organization of the embedding space. While a minority of outliers persists, these instances primarily correspond to pixels possessing ambiguous features located at anatomical boundaries. As they constitute a negligible fraction of the population, they do not compromise the global cluster topology or the ultimate segmentation fidelity. The transition from diffuse feature distributions to well-isolated clusters demonstrates that the specific mechanisms integrated within our framework effectively stabilize feature representations. Consequently, this enhances both the discriminative capacity and the robustness of the model against noisy pseudo-labels.
+% {ImageRevised/PUMix-Visualize-TSNE-ngang.pdf}
+\begin{figure}[pos=!ht]
+% \vspace{-1cm}
+\centering
+
+\includegraphics[width=1.0\linewidth]{PUMix_Visualize_TSNE_ngang.pdf}
+\caption{{t-SNE visualization of the learned embedding space for the baseline Mean Teacher and the proposed framework on the ACDC and Synapse datasets.}}
+\label{fig:tsne}
+\end{figure}
+\subsection{Ablation Study}
+\subsubsection{Effectiveness of Individual Modules}
+%{To assess each component's contribution}, we conduct ablation studies on ACDC and Synapse using 10\% labeled data,  {with} the Mean Teacher as the baseline. {The modules are progressively integrated, with results reported in Table \ref{tab:ablation_propose}.} Given that MSPR serves as the foundational mechanism for maintaining the stable prototypes essential to contrastive learning, its efficacy is assessed conjointly within the SPCL framework.
+% {Ablation study of individual components on the ACDC and Synapse datasets with 10\% labeled data.
+% For Dice, 95\% CI, $p_{\mathrm{value}}$, and paired Cohen's $d_z$ compare each variant with the corresponding baseline on the same test volumes.
+%  }}%Câu 3.4
+% {Ablation study of individual components on the ACDC and Synapse datasets with 10\% labeled data.
+% For Dice, 95\% CI, $p_{\mathrm{value}}$, and paired Cohen's $d_z$ compare each variant with the corresponding baseline.
+To systematically dissect the contribution of individual components within the proposed framework, we conduct ablation studies on the ACDC and Synapse datasets using 10\% labeled data, utilizing the Mean Teacher architecture as the baseline. We progressively integrate these modules to quantify both their isolated and synergistic contributions, and the corresponding quantitative results are summarized in Table \ref{tab:ablation_propose}. Given that MSPR serves as the foundational mechanism for maintaining the stable prototypes essential to contrastive learning, its efficacy is assessed conjointly within the SPCL framework.
+
+\begin{table}[!ht]
+\centering
+\caption{Ablation study of individual components on the ACDC and Synapse datasets with 10\% labeled data.}
+
+\label{tab:ablation_propose}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{8pt}
+\footnotesize % cho chữ trong bảng nhỏ lại
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Method & Dice$\uparrow$ & Jaccard$\uparrow$ & ASD$\downarrow$ & 95HD$\downarrow$ \\
+\midrule
+
+\multirow{4}{*}{ACDC}
+& Baseline & 88.82 & 80.81 & 0.64 & 1.47 \\
+& Baseline + AUPM & 90.24 & 82.35 & 0.46 & 1.14 \\
+& Baseline + MSPR + SPCL & 90.07 & 82.10 & 0.52 & 1.13 \\
+& Baseline + AUPM + MSPR + SPCL(ours) & \textbf{91.08} & \textbf{83.75} & \textbf{0.40} & \textbf{1.00} \\
+
+\midrule
+
+\multirow{4}{*}{Synapse}
+& Baseline & 53.14 & 39.26 & 14.90 & 55.03 \\
+& Baseline + AUPM & 56.34 & 42.62 & 14.23 & 54.57 \\
+& Baseline + MSPR + SPCL & 56.48 & 42.83 & 14.25 & 48.96 \\
+& Baseline + AUPM + MSPR + SPCL(ours) & \textbf{57.54} & \textbf{44.97} & \textbf{13.84} & \textbf{42.19} \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+% {ImageExp/visualize_ablation_table1.png}
+\begin{figure}[pos=!ht]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=0.8\linewidth]{Visualize_ablation_tabel5.pdf}
+\caption{Qualitative results on the ACDC and Synapse datasets showing the effect of progressively adding the proposed components to the baseline.}
+\label{fig:abl_visualize}
+\end{figure}
+%The experimental {results show} that both AUPM and SPCL {consistently improve} the baseline. AUPM {increases the} Dice score by 1.42\% on ACDC and 3.20\% on Synapse, {while SPCL improves Dice by} 1.25\% and 3.34\%, {respectively, with a substantial} reduction in 95HD (from 55.03 to 48.96 on Synapse). {These results} demonstrate   that multi-scale prototype-guided contrastive learning effectively restructures the embedding manifold for sharper inter-class separability. {Combining} AUPM and SPCL yields Dice improvements of 2.26\% (ACDC) and 4.40\% (Synapse) alongside marked declines in boundary errors. This superiority reflects a profound synergy: AUPM enriches the input stream with diverse, reliable mixed samples, while SPCL provides structural regularization to organize these signals into compact clusters rather than latent noise. 
+% Ultimately, parallel optimization at both the data and representation levels proves pivotal for enhancing learning efficacy under extreme label scarcity. 
+The experimental outcomes reveal that both AUPM and SPCL yield consistent performance gains relative to the baseline. The integration of AUPM delivers uniform enhancements across all metrics, boosting the Dice score by 1.42\% on ACDC and 3.20\% on Synapse. This attests to the efficacy of our augmentation strategy in mitigating early overfitting and refining the segmentation of challenging regions. Employing SPCL exclusively atop the baseline also secures substantial gains, registering Dice increments of 1.25\% for ACDC and 3.34\% for Synapse. Notably, SPCL induces a drastic reduction in the 95HD metric (dropping from 55.03 to 48.96 on Synapse). This suggests that contrastive learning, guided by multi-scale prototypes, effectively restructures the embedding manifold to achieve sharper inter-class separability, while also validating the utility of selective sample mining in attenuating pseudo-label noise. Peak performance is realized through the simultaneous incorporation of AUPM and SPCL, yielding Dice improvements of 2.26\% on ACDC and 4.40\% on Synapse relative to the baseline, alongside a marked decline in boundary errors. This superiority reflects a profound synergistic resonance between the two components: whereas AUPM enriches the input stream with diverse and reliable mixed samples, SPCL provides structural regularization, ensuring these signals are organized into compact classification clusters rather than introducing latent noise. These consistent metric improvements affirm that parallel optimization at both the data and representation levels constitutes a pivotal factor for enhancing learning efficacy within semi-supervised regimes characterized by extreme label scarcity. Furthermore, the qualitative results depicted in Fig.~\ref{fig:abl_visualize} demonstrate that the progressive integration of the proposed components mitigates deviations from the Ground Truth, specifically by curbing under-segmentation in diminutive structures. The complete model maintains coherent and stable segmentation masks, thereby evidencing the complementary impact of each module within the proposed framework.
+{The statistical analysis further confirms the contribution of each component. On ACDC, both AUPM ($p=0.0028$, $d_z=0.54$) and SPCL ($p=0.044$, $d_z=0.33$) significantly improve over the baseline, while the full model achieves the strongest effect (95\% CI [0.01, 0.03], $p=3.8\times10^{-5}$, $d_z=0.79$). A similar trend is observed on Synapse, where both modules yield significant gains and their combination produces the largest effect size ($d_z=1.66$), confirming their complementary contributions.}
+Visually (Fig.~\ref{fig:abl_visualize}), this progressive integration effectively mitigates the under-segmentation of small structures, aligning closely with the ground truth.
+
+\begin{comment}
+    
+
+\subsubsection{Impact of Multi-Scale Feature Integration}
+To evaluate the impact of multi-scale feature integration within the prototype update mechanism, we compare various configurations of layers $\mathrm{D_{1}}$, $\mathrm{D_{2}}$, and $\mathrm{D_{3}}$ (Fig.~\ref{fig:abl_MSPR}, Table \ref{tab:ablation_MSPR}). {Using only} the deepest layer ($\mathrm{D_{3}}$) yields a strong Dice score (90.18\%) {but} suboptimal 95HD {due to limited} spatial resolution. Adding intermediate features ($\mathrm{D_{2}} + \mathrm{D_{3}}$) provides only marginal gains. Conversely, directly combining shallow and deep features ($\mathrm{D_{1}} + \mathrm{D_{3}}$) produces pronounced improvements.
+% , suggesting that high-resolution spatial details from $\mathrm{D_{1}}$ are critical for augmenting $\mathrm{D_{3}}$'s global prototypes with morphological precision. 
+Ultimately, fully integrating all three levels ($\mathrm{D_{1}} + \mathrm{D_{2}} + \mathrm{D_{3}}$) achieves peak performance across all metrics, notably minimizing boundary deviations. 
+%This confirms that synthesizing global semantics with local details empowers prototypes to effectively encapsulate intra-class variations and anatomical structures, thereby yielding robust semantic anchors for contrastive learning.
+
+
+\begin{table}[pos=h]
+\centering
+\caption{Ablation study of Multi-Scale Feature Integration in MSPR on the ACDC dataset with 10\% labeled data. The specific feature combinations for each configuration correspond to the schemes depicted in Fig.~\ref{fig:abl_MSPR}.}
+\label{tab:ablation_MSPR}
+
+\setlength{\tabcolsep}{6pt} % Điều chỉnh khoảng cách giữa các cột
+\footnotesize
+\begin{tabular}{c c c c r r r r}
+\toprule
+\textbf{Config} 
+& \multicolumn{3}{c}{\textbf{Prototype Levels}} 
+& \textbf{Dice} $\uparrow$ 
+& \textbf{Jaccard} $\uparrow$ 
+& \textbf{ASD} $\downarrow$ 
+& \textbf{95HD} $\downarrow$ \\
+\cmidrule(lr){2-4}
+% Sử dụng \makebox để ép 3 cột này có độ rộng bằng nhau (ví dụ: 2.5em)
+& \makebox[2.5em]{\textbf{D$_3$}} & \makebox[2.5em]{\textbf{D$_2$}} & \makebox[2.5em]{\textbf{D$_1$}} 
+& & & & \\
+\midrule
+I   & \cmark & \xmark  & \xmark& 90.18 & 82.28 & 0.76 & 1.33 \\
+II  & \cmark & \cmark  & \xmark        & 90.21 & 82.33 & 1.45 & 1.41 \\
+III & \cmark  & \xmark & \cmark & 90.58 & 82.92 & 0.68 & 1.28 \\
+IV  & \cmark & \cmark & \cmark & \textbf{91.08} & \textbf{83.75} & \textbf{0.40} & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% \begin{table}[pos=h]
+% \centering
+% \footnotesize
+% % \small
+% \caption{Ablation study of Multi-Scale Feature Integration in MSPR on the ACDC dataset with 10\% labeled data. Feature combinations for each configuration {are} depicted in Fig.~\ref{fig:abl_MSPR}.}
+% \label{tab:ablation_MSPR}
+
+% \setlength{\tabcolsep}{3pt} % Điều chỉnh khoảng cách giữa các cột
+% \renewcommand{\arraystretch}{0.8}
+
+% \begin{tabular}{c c c c r r r r}
+% \toprule
+% \textbf{Config} 
+% & \multicolumn{3}{c}{\textbf{Prototype Levels}} 
+% & \textbf{Dice} $\uparrow$ 
+% & \textbf{Jaccard} $\uparrow$ 
+% & \textbf{ASD} $\downarrow$ 
+% & \textbf{95HD} $\downarrow$ \\
+% \cmidrule(lr){2-4}
+% % Sử dụng \makebox để ép 3 cột này có độ rộng bằng nhau (ví dụ: 2.5em)
+% & \makebox[2.5em]{\textbf{D$_3$}} & \makebox[2.5em]{\textbf{D$_2$}} & \makebox[2.5em]{\textbf{D$_1$}} 
+% & & & & \\ [-2pt]
+% \midrule
+% I   & \cmark & \xmark  & \xmark& 90.18 & 82.28 & 0.76 & 1.33 \\
+% II  & \cmark & \cmark  & \xmark        & 90.21 & 82.33 & 1.45 & 1.41 \\
+% III & \cmark  & \xmark & \cmark & 90.58 & 82.92 & 0.68 & 1.28 \\
+% IV  & \cmark & \cmark & \cmark & \textbf{91.08} & \textbf{83.75} & \textbf{0.40} & \textbf{1.00} \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+% {ImageRevised/MSPR_ablation_config.pdf}
+
+\begin{figure}[pos=!ht]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=0.95\linewidth]{MSPR_ablation_config.pdf}
+\caption{Feature fusion configurations (I--IV), {with} different combinations of decoder layers ($\mathrm{D_1}, \mathrm{D_2}, \mathrm{D_3}$).}
+\label{fig:abl_MSPR}
+\end{figure}
+
+% Table \ref{tab:ablation_MSPR} evaluates the impact of integrating distinct feature levels ($\mathrm{D_{1}}, \mathrm{D_{2}}, \mathrm{D_{3}}$) within the prototype update mechanism, with the specific configurations depicted in Fig.~\ref{fig:abl_MSPR}.
+%To evaluate the impact of integrating distinct feature levels within the prototype update mechanism with the specific configurations, we conducted experiments with varying configurations, depicted in Fig.~\ref{fig:abl_MSPR}, with feature levels   ($\mathrm{D_{1}}, \mathrm{D_{2}}, \mathrm{D_{3}}$), and provided the results in Table \ref{tab:ablation_MSPR}. As shown in Table \ref{tab:ablation_MSPR}, utilizing exclusively the deepest layer $\mathrm{D_{3}}$ yields a relatively high Dice score (90.18\%), attributed to the richness of global semantic information. However, owing to constrained spatial resolution, these prototypes exhibit reduced sensitivity to boundary nuances, resulting in suboptimal 95HD values. The supplementary inclusion of intermediate features ($\mathrm{D_{2}} + \mathrm{D_{3}}$) confers only marginal and unstable gains, indicating that intermediate-level information is insufficient to compensate for the spatial details lost in deeper layers fully. Notably, the direct combination of shallow and deep features ($\mathrm{D_{1}} + \mathrm{D_{3}}$) produces more pronounced improvements. This suggests that the high-resolution spatial details derived from $\mathrm{D_{1}}$ are critical for augmenting the global semantic prototypes from $\mathrm{D_{3}}$ with morphological precision. Ultimately, by fully amalgamating multi-scale features from $\mathrm{D_{1}}$, $\mathrm{D_{2}}$, and $\mathrm{D_{3}}$, MSPR attains peak performance and demonstrates consistent enhancements across all metrics, with a particular reduction in boundary deviations. These findings demonstrate that the simultaneous synthesis of global semantics and local spatial details enables prototypes to encapsulate intra-class variations and anatomical structures better. Consequently, this provides robust semantic anchors for prototype-based contrastive learning.
+
+% To evaluate the impact of multi-scale feature integration within the prototype update mechanism, we compare various configurations of layers $\mathrm{D_{1}}$, $\mathrm{D_{2}}$, and $\mathrm{D_{3}}$ (Fig.~\ref{fig:abl_MSPR}, Table \ref{tab:ablation_MSPR}). Utilizing exclusively the deepest layer ($\mathrm{D_{3}}$) yields a strong Dice score (90.18\%) due to rich global semantics, yet suffers from suboptimal 95HD as its constrained spatial resolution blurs boundary nuances. Adding intermediate features ($\mathrm{D_{2}} + \mathrm{D_{3}}$) provides only marginal gains, proving insufficient to fully recover lost spatial details. Conversely, directly combining shallow and deep features ($\mathrm{D_{1}} + \mathrm{D_{3}}$) produces pronounced improvements, suggesting that high-resolution spatial details from $\mathrm{D_{1}}$ are critical for augmenting $\mathrm{D_{3}}$'s global prototypes with morphological precision. Ultimately, fully integrating all three levels ($\mathrm{D_{1}} + \mathrm{D_{2}} + \mathrm{D_{3}}$) achieves peak performance across all metrics, notably minimizing boundary deviations. This confirms that synthesizing global semantics with local details empowers prototypes to effectively encapsulate intra-class variations and anatomical structures, thereby yielding robust semantic anchors for contrastive learning.
+\end{comment}
+
+\subsubsection{Impact of Patch Selection and Exchange Direction in AUPM}
+
+\textcolor{blue}{The ablation study in Table~\ref{tab:pumix_aupm} disentangles the effects of patch selection and exchange direction within AUPM. A1 employs random bidirectional patch exchange as a reference for evaluating entropy-guided selection under the same mixing ratio. A2 activates UDR alone, transferring labeled patches into uncertain unlabeled regions, while A3 employs LDH alone, introducing uncertain unlabeled patches into labeled images. For both unidirectional configurations, the inactive mixing branch retains its original image and corresponding target and continues to participate in training. A4 represents the complete AUPM, integrating both directions through a shared entropy-guided mask. The contrastive loss is disabled across all configurations to isolate the contribution of AUPM.}
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Ablation study of patch selection and exchange direction in AUPM on the ACDC dataset with 10\% labeled data.}
+\label{tab:pumix_aupm}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{ccccc rrrr}
+\toprule
+\multirow{2}{*}{\textbf{Config.}}
+& \multicolumn{2}{c}{\textbf{Patch selection}}
+& \multicolumn{2}{c}{\textbf{Exchange direction}}
+& \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-9}
+& Random
+& Entropy
+& UDR
+& LDH
+& Dice (\%) $\uparrow$
+& Jaccard (\%) $\uparrow$
+& ASD $\downarrow$
+& 95HD $\downarrow$ \\
+\midrule
+A1 & \cmark & \xmark & \cmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A2 & \xmark & \cmark & \cmark & \xmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A3 & \xmark & \cmark & \xmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+A4 & \xmark & \cmark & \cmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\subsubsection{Impact of Feature Scales and Prototype Updates in MSPR}
+
+\textcolor{blue}{Table~\ref{tab:ablation_MSPR} compares six prototype construction configurations, where $\mathrm{D}_1$, $\mathrm{D}_2$, and $\mathrm{D}_3$ denote the shallow, intermediate, and deep decoder layers, respectively. Under EMA-based prototype updates, configuration I uses $\mathrm{D}_3$ alone, while II and III combine $\mathrm{D}_3$ with $\mathrm{D}_2$ and $\mathrm{D}_1$, respectively. Configurations IV and V estimate prototypes directly from the current mini-batch using $\mathrm{D}_3$ alone and all three decoder levels, respectively. Configuration VI represents the complete MSPR, combining all three feature scales with EMA-based prototype updates. The Teacher network's EMA update remains unchanged across all configurations.}
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Ablation study of multi-scale feature integration and EMA-based prototype updates in MSPR on the ACDC dataset with 10\% labeled data.}
+\label{tab:ablation_MSPR}
+\footnotesize
+\setlength{\tabcolsep}{7.5pt}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ccccc rrrr}
+\toprule
+\multirow{2}{*}{\textbf{Config.}} 
+& \multicolumn{4}{c}{\textbf{Prototype construction}} 
+& \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& $\mathrm{D}_1$ 
+& $\mathrm{D}_2$ 
+& $\mathrm{D}_3$ 
+& EMA 
+& Dice $\uparrow$ 
+& Jaccard $\uparrow$ 
+& ASD $\downarrow$ 
+& 95HD $\downarrow$ \\
+\midrule
+I   & \xmark & \xmark & \cmark & \cmark 
+    & 90.18 & 82.28 & 0.76 & 1.33 \\
+II  & \xmark & \cmark & \cmark & \cmark 
+    & 90.21 & 82.33 & 1.45 & 1.41 \\
+III & \cmark & \xmark & \cmark & \cmark 
+    & 90.58 & 82.92 & 0.68 & 1.28 \\
+IV  & \xmark & \xmark & \cmark & \xmark 
+    & 89.30 & 80.83 & 1.31 & 1.72 \\
+V   & \cmark & \cmark & \cmark & \xmark 
+    & 90.06 & 82.06 & 1.53 & 1.41 \\
+VI  & \cmark & \cmark & \cmark & \cmark 
+    & \textbf{91.08} & \textbf{83.75} 
+    & \textbf{0.40} & \textbf{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textcolor{blue}{As shown in Table~\ref{tab:ablation_MSPR}, incorporating intermediate features (II) yields only marginal improvements in region overlap, whereas combining shallow and deep features (III) improves all four metrics, highlighting the complementary role of fine-grained spatial information and high-level semantics. Integrating all three decoder levels (VI) further improves Dice and Jaccard by 0.90 and 1.47 percentage points, respectively, compared with single-scale construction (I). The effectiveness of EMA is consistently observed in both single-scale (IV vs. I) and multi-scale (V vs. VI) configurations, yielding Dice improvements of 0.88 and 1.02 percentage points, respectively. Notably, multi-scale integration without EMA (V) improves region overlap but increases ASD compared with IV, suggesting that feature enrichment alone is insufficient to ensure accurate boundary delineation. Incorporating EMA into the multi-scale configuration reduces ASD from 1.53 to 0.40 and 95HD from 1.41 to 1.00, indicating the importance of temporal prototype aggregation. Ultimately, the complete MSPR achieves the best performance across all metrics, demonstrating the complementary benefits of hierarchical feature integration and temporal prototype stabilization.}
+
+
+
+\subsubsection{Impact of Anchor and Negative Selection in SPCL}
+\textcolor{blue}{
+Table~\ref{tab:pumix_spcl} presents a systematic evaluation of the sample mining strategy in SPCL. S0 adopts standard prototype-based contrastive learning, treating all eligible pixels as anchors, their corresponding class prototypes as positives, and prototypes of other classes as negatives. S1 retains this formulation but restricts anchors to high-confidence pixels ($\mathrm{conf}>\tau$). S2 replaces prototype negatives with pixel-level negatives from other-class anchors ($\mathcal{N}_A$). Building upon S2, S3 introduces farthest-prototype exclusion ($c_{\min}\neq\hat{Y}$) to refine anchor selection, whereas S4 expands the negative pool with the auxiliary set $\mathcal{N}_B$. S5 and S6 both employ confidence filtering and the combined negative sets ($\mathcal{N}_A\cup\mathcal{N}_B$), while differing in their geometric anchor constraints: nearest-prototype agreement ($c_{\max}=\hat{Y}$) and farthest-prototype exclusion ($c_{\min}\neq\hat{Y}$), respectively. Configuration S6 represents the complete SPCL formulation.
+}
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Ablation study of anchor filtering and negative sample selection in SPCL on the ACDC dataset with 10\% labeled data.}
+\label{tab:pumix_spcl}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{cccccc rrrr}
+\toprule
+\multirow{2}{*}{\textbf{Config.}}
+& \multicolumn{3}{c}{\textbf{Anchor selection}}
+& \multicolumn{2}{c}{\textbf{Pixel negatives}}
+& \multicolumn{4}{c}{\textbf{Segmentation performance}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+& $\mathrm{conf}>\tau$
+& $c_{\min}\neq\hat{Y}$
+& $c_{\max}=\hat{Y}$
+& $\mathcal{N}_A$
+& $\mathcal{N}_B$
+& Dice (\%) $\uparrow$
+& Jaccard (\%) $\uparrow$
+& ASD $\downarrow$
+& 95HD $\downarrow$ \\
+\midrule
+S0 & \xmark & \xmark & \xmark & \xmark & \xmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S1 & \cmark & \xmark & \xmark & \xmark & \xmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S2 & \cmark & \xmark & \xmark & \cmark & \xmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S3 & \cmark & \cmark & \xmark & \cmark & \xmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S4 & \cmark & \xmark & \xmark & \cmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S5 & \cmark & \xmark & \cmark & \cmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+S6 & \cmark & \cmark & \xmark & \cmark & \cmark
+   & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsubsection{Sensitivity Analysis of Hyper-parameters}
+%\paragraph{Sensitivity to AUPM Hyper-parameters}
+%We conduct a sensitivity analysis of the AUPM module regarding patch size ($K$) and mixing ratio ($k$) to elucidate the trade-off between structural perturbation and the preservation of anatomical semantics. Regarding patch size ($K$), Fig.~\ref{fig:abl_parameter}(a) demonstrates that the setting $K=16$ yields the most robust and optimal performance across all metrics, attaining the peak Dice score and precipitating a sharp decline in 95HD to its minimum (Dice $91.08\%$, 95HD $0.40$). Utilizing excessively small patches ($K=4, 8$) induces spatial context fragmentation, which compromises the model's capacity to capture continuous anatomical structures, thereby degrading performance. Conversely, excessively large values ($K=32, 64$) introduce coarse-grained occlusions that inadvertently eliminate fine anatomical details and critical context, resulting in suboptimal segmentation performance. Regarding the mixing ratio, Fig.~\ref{fig:abl_parameter}(b) indicates that the range of $20\%$ to $30\%$ provides an optimal regularization strength that enhances model generalization, whereas deviating from this interval tends to diminish accuracy. Lower mixing ratios ($<20\%$) fail to introduce adequate perturbation for robust representation learning, while higher ratios ($>30\%$) cause the erosion of intrinsic anatomical information from the input image, leading to an escalation in surface errors. Based on these empirical observations, we adopt the configuration of $K=16$ and a mixing ratio $k \in [20\%, 30\%]$ for all subsequent standard comparative experiments.
+\paragraph{AUPM Hyper-parameters ($K$, $k$)}
+We conduct a sensitivity analysis of the AUPM module regarding patch size ($K$) and mixing ratio ($k$) to elucidate the trade-off between structural perturbation and the preservation of anatomical semantics. Regarding patch size ($K$), Fig.~\ref{fig:abl_parameter}(a) demonstrates that the setting $K=16$ yields the most robust and optimal performance across all metrics, attaining the peak Dice score and precipitating a sharp decline in 95HD to its minimum (Dice $91.08\%$, 95HD $0.40$). Utilizing excessively small patches ($K=4, 8$) induces spatial context fragmentation, which compromises the model's capacity to capture continuous anatomical structures, thereby degrading performance. Conversely, excessively large values ($K=32, 64$) introduce coarse-grained occlusions that inadvertently eliminate fine anatomical details and critical context, resulting in suboptimal segmentation performance. Regarding the mixing ratio, Fig.~\ref{fig:abl_parameter}(b) indicates that the range of $20\%$ to $30\%$ provides an optimal regularization strength that enhances model generalization, whereas deviating from this interval tends to diminish accuracy. Lower mixing ratios ($<20\%$) fail to introduce adequate perturbation for robust representation learning, while higher ratios ($>30\%$) cause the erosion of intrinsic anatomical information from the input image, leading to an escalation in surface errors. Based on these empirical observations, we adopt the configuration of $K=16$ and a mixing ratio $k \in [20\%, 30\%]$ for all subsequent standard comparative experiments. \textcolor{blue}{This trade-off reflects the need to preserve continuous anatomical context while introducing sufficient perturbation to regularize the Student network. Excessive mixing may remove intrinsic anatomical information and increase surface
+errors.}
+\begin{figure}[pos=!ht]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=0.8\linewidth]{ablation_hyper_parameter.pdf}
+\caption{Sensitivity analysis of key hyper-parameters on the ACDC dataset with 10\% labeled data, including: (a) patch size 
+$\mathrm{K}$, (b) mixing ratio 
+$\mathrm{k}$, (c) confidence threshold 
+$\tau$, and (d) contrastive loss weight $\beta$ . For each plot, the bars denote the Dice score, whereas the line represents the 95HD metric.  }
+\label{fig:abl_parameter}
+\end{figure}
+% \paragraph{Sensitivity to the Confidence Threshold ($\tau$)}
+% The confidence threshold $\tau$ acts as a unified filter, governing both prototype estimation in MSPR and anchor mining in SPCL.
+% Fig. \ref{fig:abl_parameter}(c) elucidates the trajectory of model performance as $\tau$ varies across the interval $[0.0, 0.99]$. We observe that the Dice score exhibits a progressive ascent, culminating in a peak at $\tau = 0.9$, while the boundary metric 95HD concurrently descends to its optimum value of $0.40$ mm. At lower thresholds ($\tau < 0.7$), the intrusion of low-confidence pixels into the anchor set precipitates accumulated noise and induces confirmation bias within the embedding manifold. Conversely, as $\tau$ approaches 1.0, performance deteriorates due to valid sample scarcity, which diminishes the geometric diversity requisite for effective contrastive learning. These empirical results confirm that $\tau = 0.9$ establishes the optimal trade-off between noise filtration and the maintenance of effective sample density.
+\paragraph{Confidence Threshold ($\tau$)}
+The confidence threshold $\tau$ acts as a unified filter, governing both prototype estimation in MSPR and anchor mining in SPCL.
+Fig. \ref{fig:abl_parameter}(c) elucidates the trajectory of model performance as $\tau$ varies across the interval $[0.0, 0.99]$. We observe that the Dice score exhibits a progressive ascent, culminating in a peak at $\tau = 0.9$, while the boundary metric 95HD concurrently descends to its optimum value of $0.40$ mm. At lower thresholds ($\tau < 0.7$), the intrusion of low-confidence pixels into the anchor set precipitates accumulated noise and induces confirmation bias within the embedding manifold. Conversely, as $\tau$ approaches 1.0, performance deteriorates due to valid sample scarcity, which diminishes the geometric diversity requisite for effective contrastive learning. These empirical results confirm that $\tau = 0.9$ establishes the optimal trade-off between noise filtration and the maintenance of effective sample density.
+%The threshold $\tau$ filters prototype estimation and anchor mining. Fig.~\ref{fig:abl_parameter}(c) demonstrates performance peaks at $\tau=0.9$ (95HD 0.40 mm). Lower thresholds ($\tau < 0.7$) introduce low-confidence pixels, accumulating noise and confirmation bias within the embedding manifold. Conversely, $\tau \to 1.0$ causes valid sample scarcity. Therefore, $\tau=0.9$ optimally balances noise filtration and sample density.
+% , diminishing the geometric diversity requisite for contrastive learning. Therefore, $\tau=0.9$ optimally balances noise filtration and sample density.
+% \paragraph{Sensitivity to the Contrastive Weight ($\beta$)}
+% Regarding the calibration of the objective function, we investigate the sensitivity to the contrastive weight $\beta$, while fixing $\lambda = 0.2$ in accordance with preliminary empirical studies. The selection of $\lambda$ adheres to the design principles of AUPM, ensuring that consistency signals derived from unlabeled data function in an auxiliary capacity, thereby precluding the suppression of the primary supervised gradient flow originating from ground truth annotations. The results presented in Fig.~\ref{fig:abl_parameter}(d) indicate that while the Dice score exhibits high stability within the interval $\beta \in [0.01, 0.04]$, the 95HD metric manifests the most pronounced improvement at $\beta=0.02$. When $\beta$ is too small($<0.01$), the structural constraints prove too weak to induce effective clustering of intra-class features. Conversely, for $\beta > 0.04$, the substantial disparity in gradient magnitude between the contrastive and segmentation losses destabilizes the optimization trajectory. Consequently, the setting of $\beta=0.02$ enables SPCL to enforce structural compactness and refine decision boundaries with maximal efficacy, without compromising model convergence.
+\paragraph{Contrastive Weight ($\beta$)}
+Regarding the calibration of the objective function, we investigate the sensitivity to the contrastive weight $\beta$, while fixing $\lambda = 0.2$ in accordance with preliminary empirical studies. The selection of $\lambda$ adheres to the design principles of AUPM, ensuring that consistency signals derived from unlabeled data function in an auxiliary capacity, thereby precluding the suppression of the primary supervised gradient flow originating from ground truth annotations. The results presented in Fig.~\ref{fig:abl_parameter}(d) indicate that while the Dice score exhibits high stability within the interval $\beta \in [0.01, 0.04]$, the 95HD metric manifests the most pronounced improvement at $\beta=0.02$. When $\beta$ is too small($<0.01$), the structural constraints prove too weak to induce effective clustering of intra-class features. Conversely, for $\beta > 0.04$, the substantial disparity in gradient magnitude between the contrastive and segmentation losses destabilizes the optimization trajectory. Consequently, the setting of $\beta=0.02$ enables SPCL to enforce structural compactness and refine decision boundaries with maximal efficacy, without compromising model convergence.
+%With $\lambda$ fixed at $0.2$ to ensure consistency signals do not suppress the primary supervised gradient flow, Fig.~\ref{fig:abl_parameter}(d) evaluates the contrastive weight $\beta$. While Dice remains stable across $\beta \in [0.01, 0.04]$, 95HD optimizes at $\beta=0.02$. Values $<0.01$ provide insufficient structural constraints for intra-class clustering, whereas $>0.04$ destabilizes optimization due to gradient magnitude disparities between losses. Consequently, $\beta=0.02$ maximally enforces structural compactness without compromising convergence.
+
+\section{{Discussion}}
+\subsection{{Robustness across Random Labeled Subsets}}
+{To evaluate the robustness of PUMix to variations in labeled-subset selection, we conduct experiments with multiple random labeled subsets, with the results reported in Table~\ref{tab:subset_robustness}. On ACDC, PUMix consistently achieves the best performance with low variability across all metrics, reaching 90.78\%$\pm0.30\%$ Dice compared with 88.23\%$\pm1.51\%$ for BCP. On the more heterogeneous Synapse dataset, which exhibits greater inter-organ variability, PUMix still achieves markedly higher mean Dice and Jaccard scores (61.47\% and 49.70\%) and the lowest 95HD (40.46), although larger variations are observed in the overlap-based metrics. This higher variance, together with the improved mean performance, suggests that PUMix can benefit substantially from particularly informative labeled subsets. Specifically, AUPM promotes semantic exchange between labeled and unlabeled samples through patch-level mixing, while MSPR propagates class-level knowledge via multi-scale prototypes. Thus, more representative labeled subsets can provide stronger supervision, whose benefits are further amplified by these complementary mechanisms. Overall, PUMix remains robust to labeled-subset selection while effectively exploiting high-quality labeled supervision.}
+
+% {Table~\ref{tab:subset_robustness} evaluates the robustness of different methods to variations in labeled-subset selection. On ACDC, PUMix consistently achieves the best performance with low variability across all metrics, reaching 90.78\%$\pm$0.30\% Dice compared with 88.23\%$\pm$1.51\% for BCP. On the more heterogeneous Synapse dataset, which exhibits greater inter-organ variability, PUMix still achieves markedly higher mean Dice and Jaccard scores (61.47\% and 49.70\%) and the lowest 95HD (40.46), although larger variations are observed in the overlap-based metrics. This higher variance, together with the improved mean performance, suggests that PUMix can benefit substantially from particularly informative labeled subsets. Specifically, AUPM promotes semantic exchange between labeled and unlabeled samples through patch-level mixing, while MSPR propagates class-level knowledge via multi-scale prototypes. Thus, more representative labeled subsets can provide stronger supervision whose benefits are further amplified by these complementary mechanisms. Overall, PUMix remains robust to labeled-subset selection while effectively exploiting high-quality labeled supervision.}
+
+
+\begin{table}[pos=!ht]
+\color{black}
+% \small
+\footnotesize
+\centering
+\caption{
+{Robustness to labeled-subset selection under the 10\% labeled setting on ACDC and Synapse. Results are reported as mean $\pm$ standard deviation across multiple labeled subsets.
+}}
+\label{tab:subset_robustness}
+
+\setlength{\tabcolsep}{5.5pt}
+% \setlength{\tabcolsep}{6pt} % Điều chỉnh khoảng cách giữa các cột
+
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabular}{l|cccc|cccc}
+\toprule
+
+\multirow{2}{*}{Method}
+& \multicolumn{4}{c|}{ACDC}
+& \multicolumn{4}{c}{Synapse} \\[-2pt]
+
+\cmidrule(lr){2-5}
+\cmidrule(lr){6-9}
+
+& Dice$\uparrow$
+& Jaccard$\uparrow$
+& ASD$\downarrow$
+& 95HD$\downarrow$
+& Dice$\uparrow$
+& Jaccard$\uparrow$
+& ASD$\downarrow$
+& 95HD$\downarrow$ \\[-2pt]
+
+\midrule
+
+UA-MT\cite{yu2019uncertainty}
+& 86.14$\pm$1.33
+& 75.94$\pm$2.00
+& 2.88$\pm$1.19
+& 3.19$\pm$1.57
+& 52.56$\pm$5.42
+& 40.05$\pm$3.93
+& 14.36$\pm$3.85
+& 52.14$\pm$15.49 \\
+
+CPS\cite{chen2021semi}
+& 87.91$\pm$0.74
+& 78.63$\pm$1.18
+& 0.89$\pm$0.43
+& 2.30$\pm$1.44
+& 51.72$\pm$3.63
+& 39.86$\pm$4.49
+& 13.03$\pm$4.91
+& 59.31$\pm$17.67 \\
+
+BCP\cite{bai2023bidirectional}
+& 88.23$\pm$1.51
+& 79.16$\pm$2.36
+& 0.89$\pm$0.47
+& 1.96$\pm$0.57
+& 50.01$\pm$4.28
+& 36.02$\pm$3.62
+& 19.43$\pm$3.19
+& 73.72$\pm$8.09 \\
+
+
+PUMix
+& 90.78$\pm$0.30
+& 83.25$\pm$0.51
+& 0.46$\pm$0.06
+& 1.10$\pm$0.06
+& 61.47$\pm$6.00
+& 49.70$\pm$5.89
+& 13.25$\pm$2.80
+& 40.46$\pm$7.45 \\
+
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+% \subsection{{Potential for Domain Adaptation}}% (Câu 2.4)
+% {Although PUMix is developed under a standard semi-supervised setting rather than an explicit domain-adaptation setting, several of its mechanisms may improve robustness to moderate distribution shifts. AUPM increases appearance diversity through uncertainty-guided bidirectional mixing, which may reduce the model’s reliance on domain-specific visual cues. In parallel, MSPR constructs shared class prototypes from reliable labeled and unlabeled features, while SPCL promotes compact class-wise representations around these semantic anchors. If the two data streams originate from different but task-compatible domains, such a formulation may facilitate class-conditional knowledge transfer and provide a natural basis for feature alignment. Nevertheless, PUMix does not explicitly optimize source–target discrepancy, and substantial domain shifts may degrade Teacher reliability and prototype quality. Therefore, these effects should be viewed as complementary robustness rather than explicit domain adaptation.}
+%\subsection{{Potential for Domain Adaptation}}% (Câu 2.4)
+%{Although PUMix is developed under a standard semi-supervised setting rather than explicit domain adaptation, its mechanisms may improve robustness to moderate distribution shifts. AUPM increases appearance diversity through uncertainty-guided bidirectional mixing, which may reduce the model’s reliance on domain-specific visual cues. In parallel, MSPR constructs shared class prototypes from reliable labeled and unlabeled features, while SPCL promotes compact class-wise representations around these semantic anchors. If the two data streams originate from different but task-compatible domains, these mechanisms may facilitate class-conditional knowledge transfer and provide a natural basis for feature alignment. Nevertheless, PUMix does not explicitly optimize source–target discrepancy, and substantial domain shifts may degrade Teacher reliability and prototype quality. Thus, these effects should be viewed as complementary robustness rather than explicit domain adaptation.}
+
+\subsection{{Failure Case Analysis and Limitations }}%(Câu 3.9)
+{To further examine the limitations of PUMix, we analyze representative failure cases on the ACDC and Synapse datasets, as illustrated in Fig.~\ref{fig:failure_cases}. On ACDC, the model substantially under-segments the right ventricle and incompletely recovers the myocardium, while the left ventricle is relatively preserved. Weak contrast and indistinct boundaries between adjacent cardiac structures make complete delineation difficult. In such regions, uncertainty-guided patch selection may capture incomplete anatomical cues and disrupt structural continuity.}
+% {Figure~\ref{fig:failure_cases} presents representative failure cases of PUMix on the ACDC and Synapse. On ACDC, the model substantially under-segments the right ventricle and incompletely recovers the myocardium, while the left ventricle is relatively preserved. Weak contrast and indistinct boundaries between adjacent cardiac structures make complete delineation difficult. In such regions, uncertainty-guided patch selection may capture incomplete anatomical cues and disrupt structural continuity.}
+% {ImageRevised/failure_cases.pdf}
+\begin{figure}[pos=!h]
+% \vspace{-1cm}
+\centering
+\includegraphics[width=0.6\linewidth]{failure_cases.pdf}
+\caption{{Representative failure cases of the proposed PUMix on the ACDC and Synapse datasets.}
+}
+\label{fig:failure_cases}
+\end{figure}
+{On Synapse, although no target class is present in the ground-truth mask, the model produces disconnected false-positive regions for the liver, gallbladder, and right kidney. These errors may arise from similar gray-level patterns between background tissues and target organs, while slice-wise 2D processing provides limited through-plane anatomical context.}
+
+{Beyond these failure cases, PUMix also incurs additional computational and memory overhead during training and remains sensitive to hyperparameters such as the patch size $K$ and confidence threshold $\tau$, which may require dataset-specific recalibration in practical applications.}
+
+%-----------before text cut:
+% {Figure~\ref{fig:failure_cases} presents representative failure cases of PUMix on the ACDC and Synapse datasets.On ACDC, the model substantially under-segments the right ventricle and incompletely recovers the myocardium, while the left ventricle is relatively preserved. The input image exhibits weak contrast and indistinct boundaries between adjacent cardiac structures, making complete delineation difficult. In such regions, uncertainty-guided patch selection may capture incomplete anatomical cues and consequently disrupt structural continuity.}
+
+% % {ImageRevised/failure_cases.pdf}
+% \begin{figure}[pos=!h]
+% % \vspace{-1cm}
+% \centering
+% \includegraphics[width=0.6\linewidth]{failure_cases.pdf}
+% \caption{{Representative failure cases of the proposed PUMix on the ACDC and Synapse datasets.}
+% }
+% \label{fig:failure_cases}
+% \end{figure}
+% {On Synapse, although no target class is present in the ground-truth mask, the model produces several disconnected false-positive regions corresponding to the liver, gallbladder, and right kidney. These errors may arise from similar gray-level and local appearance patterns between background tissues and target organs, while the slice-wise 2D processing provides limited through-plane anatomical context. Beyond these failure cases, PUMix incurs additional computational and memory overhead during training and remains sensitive to hyperparameters such as the patch size $K$ and confidence threshold $\tau$, which may require dataset-specific recalibration.
+% }
+%------------
+\section{Conclusion}
+
+In summary, this study proposes PUMix, a comprehensive semi-supervised learning framework {that jointly improves data-level supervision and feature-space discrimination through three complementary components.} AUPM leverages uncertainty to rectify unlabeled data and enhance labeled samples, thereby preventing noise propagation. {MSPR constructs stable multi-scale class prototypes, which guide SPCL to improve intra-class compactness and inter-class separability. This joint optimization further improves pseudo-label quality and representation robustness.} Experimental results on the ACDC and Synapse datasets demonstrate the superiority of this approach over current state-of-the-art models. {Despite its limitations, PUMix retains practical potential: the plug-and-play design of AUPM facilitates integration into existing semi-supervised pipelines, while prototype-based contrastive learning provides a scalable and memory-efficient alternative to exhaustive pixel-wise comparisons.} Future work will {explore} dynamic threshold adaptation mechanisms and topology-aware augmentation protocols. Finally, we intend to adapt the prototype-based contrastive learning framework for 3D volumetric architectures and {investigate explicit cross-domain adaptation through domain-aware prototype alignment.}
+
+
+% Numbered list
+% Use the style of numbering in square brackets.
+% If nothing is used, default style will be taken.
+%\begin{enumerate}[a)]
+%\item
+%\item
+%\item
+%\end{enumerate}
+
+% Unnumbered list
+%\begin{itemize}
+%\item
+%\item
+%\item
+%\end{itemize}
+
+% Description list
+%\begin{description}
+%\item[]
+%\item[]
+%\item[]
+%\end{description}
+
+% \clearpage %%Remove this from your manuscript
+
+
+% % Figure
+% \begin{figure}%[]
+%   \centering
+% %    \includegraphics{}
+%     \caption{}\label{fig1}
+% \end{figure}
+
+
+% \begin{table}%[]
+% \caption{}\label{tbl1}
+% \begin{tabular*}{\tblwidth}{@{}LL@{}}
+% \toprule
+%   &  \\ % Table header row
+% \midrule
+%  & \\
+%  & \\
+%  & \\
+%  & \\
+% \bottomrule
+% \end{tabular*}
+% \end{table}
+
+% Uncomment and use as the case may be
+%\begin{theorem}
+%\end{theorem}
+
+% Uncomment and use as the case may be
+%\begin{lemma}
+%\end{lemma}
+
+%% The Appendices part is started with the command \appendix;
+%% appendix sections are then done as normal sections
+%% \appendix
+
+% \section{}\label{}
+
+% To print the credit authorship contribution details
+
+\printcredits
+
+%% Loading bibliography style file
+%\bibliographystyle{model1-num-names}
+% \bibliographystyle{cas-model2-names}
+
+% % Loading bibliography database
+% \bibliography{cas-refs}
+
+%sửa để reference bắt đầu từ [1,2,3]
+% \bibliographystyle{model1-num-names}
+% \bibliography{cas-refs}
+
+
+\section*{Funding}
+This research is funded by the Vietnam National Foundation for Science and Technology Development (NAFOSTED) under grant number 102.05-2025.22.
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+% \section*{Acknowledgments}
+% This research is funded by the Vietnam National Foundation for Science and Technology Development (NAFOSTED) under grant number 102.05-2025.22.
+\section*{Data availability}
+The data used in this study are from publicly available datasets and can be accessed through the sources cited in the manuscript.
+\section*{{Source code availability}}
+Source code is available at:
+% \href{https://github.com/Ngoc-LM/SSL4PolypSeg}{https://github.com/Ngoc-LM/SSL4PolypSeg}.
+\bibliographystyle{model1-num-names}
+\bibliography{refs}
+
+
+% Biography
+%\bio{}
+% Here goes the biography details.
+%\endbio
+
+%\bio{pic1}
+% Here goes the biography details.
+%\endbio
+% \appendix
+
+% \clearpage % Forces all pending floats (figures/tables) to be placed before the new page.
+% \appendix
+% \section*{Appendix}
+\end{document}

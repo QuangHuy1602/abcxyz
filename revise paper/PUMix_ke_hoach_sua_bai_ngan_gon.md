@@ -27,7 +27,7 @@ A4 & \xmark & \cmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixP
 \subsubsection{Feature scales and prototype updates in MSPR}
 
 
-% PUMIX-CHECK: EMA in I--IV follows the MSPR specification. Verify against the run configurations before submission.
+% MSPR: I and IV both use D3 only, with prototype EMA enabled in I and disabled in IV.
 \begin{table}[pos=!htbp]
 \centering
 \caption{Decoder features and prototype averaging in MSPR on ACDC (10\% labeled).}
@@ -44,7 +44,7 @@ A4 & \xmark & \cmark & \cmark & \cmark & \PUMixPending & \PUMixPending & \PUMixP
 I & \xmark & \xmark & \cmark & \cmark & 90.18 & 82.28 & 0.76 & 1.33 \\
 II & \xmark & \cmark & \cmark & \cmark & 90.21 & 82.33 & 1.45 & 1.41 \\
 III & \cmark & \xmark & \cmark & \cmark & 90.58 & 82.92 & 0.68 & 1.28 \\
-IV & \cmark & \xmark & \xmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
+IV & \xmark & \xmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
 V & \cmark & \cmark & \cmark & \xmark & \PUMixPending & \PUMixPending & \PUMixPending & \PUMixPending \\
 VI & \cmark & \cmark & \cmark & \cmark & 91.08 & 83.75 & 0.40 & 1.00 \\
 \bottomrule
