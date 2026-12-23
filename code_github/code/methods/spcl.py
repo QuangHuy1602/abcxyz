@@ -47,7 +47,7 @@ class SPCL(nn.Module):
             (conf > self.confidence_threshold)
             & (farthest_class != labels)
         )
-        fail_mask = ~anchor_mask
+        fail_mask = (~anchor_mask) & (conf <= self.confidence_threshold)
 
         if anchor_mask.sum() == 0:
             return z_flat.sum() * 0.0
@@ -65,7 +65,7 @@ class SPCL(nn.Module):
         sim_a = anchors @ pass_pixels.t() / self.temperature
         sim_a = sim_a.masked_fill(~mask_a, float("-inf"))
 
-        # N_B: non-anchor pixels whose nearest prototype agrees with pseudo-label,
+        # N_B: low-confidence pixels whose nearest prototype agrees with pseudo-label,
         # while that label differs from the current anchor label.
         fail_pixels = z_flat[fail_mask]
         fail_labels = labels[fail_mask]
